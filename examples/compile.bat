@@ -1,0 +1,23 @@
+@del 01_XandY.o
+@del 01_XandY.nes
+@del 01_XandY.map.txt
+@del 01_XandY.labels.txt
+@del 01_XandY.nes.ram.nl
+@del 01_XandY.nes.0.nl
+@del 01_XandY.nes.1.nl
+@del 01_XandY.nes.dbg
+@echo.
+@echo Compiling...
+"C:\Users\gmapc\cc65\bin\ca65" 01_XandY.s -g -o 01_XandY.o
+@IF ERRORLEVEL 1 GOTO failure
+@echo.
+@echo Linking...
+"C:\Users\gmapc\cc65\bin\ld65" -o 01_XandY.nes -C 01_XandY.cfg 01_XandY.o -m 01_XandY.map.txt
+@IF ERRORLEVEL 1 GOTO failure
+@echo.
+@echo Success!
+@GOTO endbuild
+:failure
+@echo.
+@echo Build error!
+:endbuild
