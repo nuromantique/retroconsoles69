@@ -5,3 +5,4 @@ examples/04_RPG_Subroutines
 examples/*.deb
 examples/*.0
 wrapper*
+*.bat
