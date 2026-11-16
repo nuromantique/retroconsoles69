@@ -1,4 +1,5 @@
 @del 01_XandY.o
+@del wrapper.o
 @del 01_XandY.nes
 @del 01_XandY.map.txt
 @del 01_XandY.labels.txt
@@ -9,10 +10,11 @@
 @echo.
 @echo Compiling...
 "C:\Users\gmapc\cc65\bin\ca65" 01_XandY.s -g -o 01_XandY.o
+"C:\Users\gmapc\cc65\bin\ca65" wrapper.s -g -o wrapper.o
 @IF ERRORLEVEL 1 GOTO failure
 @echo.
 @echo Linking...
-"C:\Users\gmapc\cc65\bin\ld65" -o 01_XandY.nes -C 01_XandY.cfg 01_XandY.o -m 01_XandY.map.txt
+"C:\Users\gmapc\cc65\bin\ld65" -o 01_XandY.nes -C 01_XandY.cfg 01_XandY.o wrapper.o -m 01_XandY.map.txt
 @IF ERRORLEVEL 1 GOTO failure
 @echo.
 @echo Success!

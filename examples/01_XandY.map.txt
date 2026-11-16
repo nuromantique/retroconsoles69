@@ -1,26 +1,34 @@
 Modules list:
 -------------
 01_XandY.o:
-    CODE              Offs=000000  Size=0000A2  Align=00001  Fill=0000
+    CODE              Offs=000000  Size=000007  Align=00001  Fill=0000
+wrapper.o:
+    CODE              Offs=000007  Size=000070  Align=00001  Fill=0000
+    HEADER            Offs=000000  Size=000008  Align=00001  Fill=0000
+    VECTORS           Offs=000000  Size=000006  Align=00001  Fill=0000
 
 
 Segment list:
 -------------
 Name                   Start     End    Size  Align
 ----------------------------------------------------
-CODE                  008000  0080A1  0000A2  00001
+HEADER                000000  000007  000008  00001
+CODE                  008000  008076  000077  00001
+VECTORS               00FFFA  00FFFF  000006  00001
 
 
 Exports list by name:
 ---------------------
-
+Main                      008000 RLA    
 
 
 Exports list by value:
 ----------------------
-
+Main                      008000 RLA    
 
 
 Imports list:
 -------------
+Main (01_XandY.o):
+    wrapper.o                 wrapper.s:1
 
