@@ -295,14 +295,39 @@ mainloop:
 		
 not_gamepad_left:
 	lda gamepad
-	and #PAD_R
-	beq not_gamepad_right
+	and #PAD_U ; PRESSING UP
+	beq not_gamepad_up
 		; gamepad has been pressed right
+		 lda oam
+            cmp #0
+            beq not_gamepad_up
+                sec
+                sbc #1
+                sta oam
+
+not_gamepad_up:
+    lda gamepad ; PRESSING DOWN
+    and #PAD_D
+    beq not_gamepad_down
+        lda oam
+        cmp #0
+        beq not_gamepad_down
+        clc
+        adc #1
+        sta oam
+not_gamepad_down:
+	lda gamepad
+    and #PAD_R ; PRESSING RIGHT
+    sta $05
+
+    ORA $05
+    beq not_gamepad_right
+       ; gamepad has been pressed right
 		lda oam + 3 ; get current X of ship
 		clc
 		adc #12 ; allow with width of ship
 		cmp #254
-		beq not_gamepad_right
+		beq not_gamepad_up
 		lda oam + 3 ; get current X of ship
 		clc
 		adc #2
@@ -313,7 +338,6 @@ not_gamepad_left:
 		adc #8
 		sta oam + 7
 		sta oam + 15
-		
 not_gamepad_right:
 	lda gamepad
 	and #PAD_A
@@ -333,7 +357,6 @@ not_gamepad_right:
 			clc
 			adc #6 ; centre bullet on player
 			sta oam + 19 ; set bullet X position
-
 not_gamepad_a:	
 
 	rts
@@ -429,37 +452,6 @@ paddr: .res 2 ; 16-bit address pointer
 	jsr ppu_off ; Wait for the screen to be drawn and then turn off drawing
 
 	jsr clear_nametable ; Clear the 1st name table
-
-	; output mountain line
-	vram_set_address (NAME_TABLE_0_ADDRESS + 22 * 32)
-	assign_16i paddr, game_screen_mountain
-	ldy #0
-loop:
-	lda (paddr),y
-	sta PPU_VRAM_IO
-	iny
-	cpy #32
-	bne loop
-
-	; draw a base line
-	vram_set_address (NAME_TABLE_0_ADDRESS + 26 * 32)
-	ldy #0
-	lda #9 ; tile number to repeat
-loop2:
-	sta PPU_VRAM_IO
-	iny
-	cpy #32
-	bne loop2
-
-	; output the score section on the next line
-	assign_16i paddr, game_screen_scoreline
-	ldy #0
-loop3:
-	lda (paddr),y
-	sta PPU_VRAM_IO
-	iny
-	cpy #13
-	bne loop3
 
 	jsr ppu_update ; Wait until the screen has been drawn
 	rts
