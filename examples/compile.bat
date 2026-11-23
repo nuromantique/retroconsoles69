@@ -20,6 +20,7 @@
 @IF ERRORLEVEL 1 GOTO failure
 @echo.
 @echo Success!
+01_XandY.nes
 @GOTO endbuild
 :failure
 @echo.

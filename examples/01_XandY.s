@@ -21,7 +21,7 @@ INES_SRAM   = 0 ; 1 = battery backed SRAM at $6000-7FFF
 ;*****************************************************************
 
 .segment "TILES"
-.incbin "megablast.chr"
+.incbin "NESBoats.chr"
 
 ;*****************************************************************
 ; Define NES interrupt vectors
@@ -225,32 +225,19 @@ titleloop:
 	; set the Y position (byte 0) of all four parts of the player ship
 	lda #196
 	sta oam
-	sta oam+4
-	lda #204
-	sta oam+8
-	sta oam+12
+	
 	; set the index number (byte 1) of the sprite pattern
 	ldx #0
 	stx oam+1
-	inx
-	stx oam+5
-	inx
-	stx oam+9
-	inx
-	stx oam+13
+	
 	; set the sprite attributes (byte 2)
 	lda #%00000000
 	sta oam+2
-	sta oam+6
-	sta oam+10
-	sta oam+14
+	
 	; set the X position (byte 3)  of all four parts of the player ship
 	lda #120
 	sta oam+3
-	sta oam+11
-	lda #128
-	sta oam+7
-	sta oam+15
+	
 
 	jsr ppu_update
 
@@ -467,7 +454,8 @@ default_palette:
 .byte $0F,$19,$29,$39 ; bg1 green
 .byte $0F,$11,$21,$31 ; bg2 blue
 .byte $0F,$00,$10,$30 ; bg3 greyscale
-.byte $0F,$28,$21,$11 ; sp0 player
-.byte $0F,$14,$24,$34 ; sp1 purple
-.byte $0F,$1B,$2B,$3B ; sp2 teal
-.byte $0F,$12,$22,$32 ; sp3 marine
+
+.byte $0F,$06,$17,$28 ; sp0 player
+.byte $0F,$08,$19,$2A ; sp1 purple
+.byte $0F,$09,$1A,$2B ; sp2 teal
+.byte $0F,$0C,$11,$22 ; sp3 marine
