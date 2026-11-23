@@ -305,9 +305,6 @@ not_gamepad_up:
 not_gamepad_down:
 	lda gamepad
     and #PAD_R ; PRESSING RIGHT
-    sta $05
-
-    ORA $05
     beq not_gamepad_right
        ; gamepad has been pressed right
 		lda oam + 3 ; get current X of ship
@@ -330,20 +327,20 @@ not_gamepad_right:
 	and #PAD_A
 	beq not_gamepad_a
 		; gamepad A button has been pressed
-		lda oam + 16 ; get Y of player bullet
+		lda oam + 4 ; get Y of player bullet
 		cmp #$FF ; see if the sprite is not in use
 		bne not_gamepad_a
 			; sprite is available, place bullet
-			lda #192
-			sta oam + 16 ; set bullet Y
-			lda #4
-			sta oam + 17 ; set sprite pattern 4
+			lda oam ; get player Y position
+			sta oam + 4 ; set bullet Y
+			lda #1
+			sta oam + 5 ; set sprite pattern 4
 			lda #0
-			sta oam + 18 ; set attributes
+			sta oam + 6 ; set attributes
 			lda oam + 3 ; get player X position
 			clc
 			adc #6 ; centre bullet on player
-			sta oam + 19 ; set bullet X position
+			sta oam + 7 ; set bullet X position
 not_gamepad_a:	
 
 	rts
@@ -355,18 +352,18 @@ not_gamepad_a:
 .segment "CODE"
 
 .proc move_player_bullet
-	lda oam + 16
+	lda oam + 4
 	cmp #$FF ; see if bullet sprite is on screen
 	beq @exit
 		; bullet is on screen, move it up
 		sec
 		sbc #4
-		sta oam + 16
+		sta oam + 4
 		bcs @exit
 			; value carried so we have gone off the top of the screen
 			; hide bullet
 			lda #$FF
-			sta oam + 16
+			sta oam + 4
 
 @exit:
 	rts
