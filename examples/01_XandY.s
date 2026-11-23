@@ -339,7 +339,7 @@ not_gamepad_right:
 			sta oam + 6 ; set attributes
 			lda oam + 3 ; get player X position
 			clc
-			adc #6 ; centre bullet on player
+			adc #2 ; centre bullet on player
 			sta oam + 7 ; set bullet X position
 not_gamepad_a:	
 
