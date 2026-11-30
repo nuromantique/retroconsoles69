@@ -41,8 +41,8 @@ INES_SRAM   = 0 ; 1 = battery backed SRAM at $6000-7FFF
 time: .res 1
 lasttime: .res 1
 
-lives: .res 1
-player_dead: .res 1
+lives: .res 1 ; 02
+player_dead: .res 1 ; 03
 
 ;*****************************************************************
 ; Sprite OAM Data area - copied to VRAM in NMI routine
@@ -315,7 +315,8 @@ move_left:
 		lda oam + 11
 		cmp #20
 		beq move_right
-		jmp enemy_collision
+		jmp player_enemy_collision
+		;jmp enemy_collision
 		jmp exit
 
 move_right:
@@ -331,8 +332,35 @@ move_right:
 		adc #1
 		; update the four sprites that make up the ship
 		sta oam + 11
-		jmp enemy_collision
+		jmp player_enemy_collision
+		;jmp enemy_collision
 		jmp exit
+
+player_enemy_collision:
+	lda player_dead
+	cmp #0 ; check the player is not currently dead
+	bne enemy_collision
+	lda oam + 8 ; get enemy Y
+	clc
+	adc #8 ; add on the enemies height
+	cmp oam ; is the enemy level with the player
+	bcc enemy_collision
+
+	lda oam+3 ; get the players X position	
+	clc
+	adc #8 ; add on the width of the player
+	cmp oam+11 ; is the enemies X larger than the player plus it's width?
+	bcc enemy_collision
+
+	lda oam+11 ; get the enemy X position
+	clc
+	adc #8 ; add on it's width
+	cmp oam+3 ; is the enemies X plus it's width smaller than the player's X position
+	bcc enemy_collision
+
+	dec lives
+	lda #1
+	sta player_dead
 
 enemy_collision:
 		lda oam + 8
@@ -348,6 +376,7 @@ enemy_collision:
 		lda #$FF
 		sta oam + 4 ; hide bullet
 
+
 exit:
 	rts
 	
@@ -361,6 +390,39 @@ exit:
 .segment "CODE"
 
 .proc player_actions
+	lda player_dead
+	cmp #1
+	beq died
+	jmp input
+
+died:
+	lda lives
+	cmp #0
+	beq game_over
+
+	lda #196
+	sta oam
+	
+	; set the index number (byte 1) of the sprite pattern
+	ldx #0
+	stx oam+1
+	
+	; set the sprite attributes (byte 2)
+	lda #%00000000
+	sta oam+2
+	
+	; set the X position (byte 3)  of all four parts of the player ship
+	lda #120
+	sta oam+3
+
+	lda #0
+	sta player_dead
+	jmp input
+
+game_over:
+	jsr main
+
+input:
 	jsr gamepad_poll
 	lda gamepad
 	and #PAD_L
