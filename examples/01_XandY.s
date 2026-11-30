@@ -239,8 +239,8 @@ titleloop:
 	sta oam+3
 
 	jsr spawn_enemy
-	
-	
+	lda #0
+	sta $67
 
 	jsr ppu_update
 
@@ -254,6 +254,7 @@ mainloop:
 
 	jsr player_actions
 	jsr move_player_bullet
+	jsr move_enemy
 
  	jmp mainloop
 .endproc
@@ -276,6 +277,47 @@ mainloop:
 	; set the X position (byte 3)  of all four parts of the player ship
 	lda #120
 	sta oam+11
+.endproc
+
+.segment "CODE"
+.proc move_enemy
+
+	lda $67
+	cmp #0
+	beq move_left
+	jmp move_right
+
+move_left:
+		lda #0
+		sta $67
+		lda oam + 11
+		sec
+		sbc #1
+		sta oam + 11
+		lda oam + 11
+		cmp #20
+		beq move_right
+		jmp exit
+
+move_right:
+		lda #1
+		sta $67
+		lda oam + 11
+		clc
+		adc #6 ; allow with width of ship
+		cmp #220
+		beq move_left
+		lda oam + 11 ; get current X of ship
+		clc
+		adc #1
+		; update the four sprites that make up the ship
+		sta oam + 11
+		jmp exit
+
+exit:
+	rts
+	
+		
 .endproc
 
 
@@ -304,12 +346,12 @@ not_gamepad_left:
 	and #PAD_U ; PRESSING UP
 	beq not_gamepad_up
 		; gamepad has been pressed right
-		 lda oam
-            cmp #0
-            beq not_gamepad_up
-                sec
-                sbc #1
-                sta oam
+		lda oam
+        cmp #0
+        beq not_gamepad_up
+        sec
+        sbc #2
+        sta oam
 
 not_gamepad_up:
     lda gamepad ; PRESSING DOWN
@@ -319,7 +361,7 @@ not_gamepad_up:
         cmp #240
         beq not_gamepad_down
         clc
-        adc #1
+        adc #2
         sta oam
 
 not_gamepad_down:
