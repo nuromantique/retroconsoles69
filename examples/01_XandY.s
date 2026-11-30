@@ -390,6 +390,8 @@ not_gamepad_right:
 		bne not_gamepad_a
 			; sprite is available, place bullet
 			lda oam ; get player Y position
+			sec
+			sbc #1
 			sta oam + 4 ; set bullet Y
 			lda #1
 			sta oam + 5 ; set sprite pattern 4
@@ -397,7 +399,7 @@ not_gamepad_right:
 			sta oam + 6 ; set attributes
 			lda oam + 3 ; get player X position
 			clc
-			adc #3 ; centre bullet on player
+			adc #2 ; centre bullet on player
 			sta oam + 7 ; set bullet X position
 not_gamepad_a:	
 
@@ -505,12 +507,12 @@ paddr: .res 2 ; 16-bit address pointer
 
 .segment "RODATA"
 default_palette:
-.byte $0F,$15,$26,$37 ; bg0 purple/pink
-.byte $0F,$19,$29,$39 ; bg1 green
-.byte $0F,$11,$21,$31 ; bg2 blue
-.byte $0F,$00,$10,$30 ; bg3 greyscale
+.byte $11,$15,$26,$37 ; bg0 purple/pink
+.byte $11,$19,$29,$39 ; bg1 green
+.byte $11,$11,$21,$31 ; bg2 blue
+.byte $11,$00,$10,$30 ; bg3 greyscale
 
-.byte $0F,$06,$17,$28 ; sp0 player
-.byte $0F,$08,$19,$2A ; sp1 purple
-.byte $0F,$09,$1A,$2B ; sp2 teal
-.byte $0F,$0C,$11,$22 ; sp3 marine
+.byte $11,$06,$17,$28 ; sp0 player
+.byte $11,$08,$19,$2A ; sp1 purple
+.byte $11,$09,$1A,$2B ; sp2 teal
+.byte $11,$0C,$11,$22 ; sp3 marine
