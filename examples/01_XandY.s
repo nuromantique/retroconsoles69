@@ -41,6 +41,9 @@ INES_SRAM   = 0 ; 1 = battery backed SRAM at $6000-7FFF
 time: .res 1
 lasttime: .res 1
 
+lives: .res 1
+player_dead: .res 1
+
 ;*****************************************************************
 ; Sprite OAM Data area - copied to VRAM in NMI routine
 ;*****************************************************************
@@ -218,6 +221,11 @@ titleloop:
 	and #PAD_A|PAD_B|PAD_START|PAD_SELECT
 	beq titleloop
 
+	lda #3
+	sta lives
+	lda #0
+	sta player_dead
+
 	; draw the game screen
 	jsr display_game_screen
 
@@ -282,6 +290,16 @@ mainloop:
 .segment "CODE"
 .proc move_enemy
 
+	; bullet dimensions for collision detection
+	lda oam + 4
+	sta cy1
+	lda oam + 7
+	sta cx1
+	lda #4
+	sta ch1
+	lda #4
+	sta cw1
+
 	lda $67
 	cmp #0
 	beq move_left
@@ -297,6 +315,7 @@ move_left:
 		lda oam + 11
 		cmp #20
 		beq move_right
+		jmp enemy_collision
 		jmp exit
 
 move_right:
@@ -312,7 +331,22 @@ move_right:
 		adc #1
 		; update the four sprites that make up the ship
 		sta oam + 11
+		jmp enemy_collision
 		jmp exit
+
+enemy_collision:
+		lda oam + 8
+		sta cy2
+		lda oam + 11
+		sta cx2
+		lda #8
+		sta ch2
+		sta cw2
+		jsr collision_test
+		bcc exit
+
+		lda #$FF
+		sta oam + 4 ; hide bullet
 
 exit:
 	rts
