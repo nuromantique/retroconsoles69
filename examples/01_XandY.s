@@ -362,6 +362,9 @@ player_enemy_collision:
 	lda #1
 	sta player_dead
 
+	lda #$FF
+	sta oam + 8 ; hide bullet
+
 enemy_collision:
 		lda oam + 8
 		sta cy2
