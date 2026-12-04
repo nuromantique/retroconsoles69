@@ -44,6 +44,8 @@ lasttime: .res 1
 lives: .res 1 ; 02
 player_dead: .res 1 ; 03
 
+boss_lives: .res 1 ; 04
+
 ;*****************************************************************
 ; Sprite OAM Data area - copied to VRAM in NMI routine
 ;*****************************************************************
@@ -203,6 +205,18 @@ paletteloop:
 	cpx #32
 	bcc paletteloop
 
+resetgame:
+	lda #255
+	ldx #0
+	clear_penis:
+		sta oam,x
+		inx
+		inx
+		inx
+		inx
+		bne clear_penis
+
+
  	; draw the title screen
 	jsr display_title_screen
 
@@ -214,6 +228,7 @@ paletteloop:
 
 	jsr ppu_update
 
+
 	; wait for a gamepad button to be pressed
 titleloop:
 	jsr gamepad_poll
@@ -223,6 +238,7 @@ titleloop:
 
 	lda #3
 	sta lives
+
 	lda #0
 	sta player_dead
 
@@ -247,10 +263,12 @@ titleloop:
 	sta oam+3
 
 	jsr spawn_enemy
+	jsr spawn_boss
 	lda #0
 	sta $67
 
 	jsr ppu_update
+
 
 mainloop:
 	lda time
@@ -263,6 +281,15 @@ mainloop:
 	jsr player_actions
 	jsr move_player_bullet
 	jsr move_enemy
+	jsr move_boss
+
+	lda lives
+	cmp #0
+	beq resetgame
+
+	lda boss_lives
+	cmp #0
+	beq resetgame
 
  	jmp mainloop
 .endproc
@@ -339,7 +366,13 @@ move_right:
 player_enemy_collision:
 	lda player_dead
 	cmp #0 ; check the player is not currently dead
-	bne enemy_collision
+	;bne enemy_collision
+	lda oam ; get player Y
+	clc
+	adc #8 ; add on the enemies height
+	cmp oam + 8 ; is the enemy level with the player
+	bcc enemy_collision
+
 	lda oam + 8 ; get enemy Y
 	clc
 	adc #8 ; add on the enemies height
@@ -366,11 +399,180 @@ player_enemy_collision:
 	sta oam + 8 ; hide bullet
 
 enemy_collision:
-		lda oam + 8
+
+	lda oam + 8
+	sta cy2
+	lda oam + 11
+	sta cx2
+	lda #8
+	sta ch2
+	sta cw2
+	jsr collision_test
+	bcc exit
+
+	lda #$FF
+	sta oam + 4 ; hide bullet
+
+
+exit:
+	rts
+	
+		
+.endproc
+
+
+
+
+.segment "CODE"
+.proc spawn_boss
+
+	lda #5
+	sta boss_lives
+
+	lda #50
+	sta oam + 12
+	lda #2
+	sta oam + 13
+	lda #%00001000
+	sta oam + 14
+	lda #116
+	sta oam + 15
+
+	lda #50
+	sta oam + 16
+	lda #2
+	sta oam + 17
+	lda #%00001000
+	sta oam + 18
+	lda #124
+	sta oam + 19
+
+	lda #58
+	sta oam + 20
+	lda #2
+	sta oam + 21
+	lda #%00001000
+	sta oam + 22
+	lda #116
+	sta oam + 23
+	
+	lda #58
+	sta oam + 24
+	lda #2
+	sta oam + 25
+	lda #%00001000
+	sta oam + 26
+	lda #124
+	sta oam + 27
+
+.endproc
+
+
+
+.segment "CODE"
+.proc move_boss
+
+	; bullet dimensions for collision detection
+	lda oam + 4
+	sta cy1
+	lda oam + 7
+	sta cx1
+	lda #4
+	sta ch1
+	lda #4
+	sta cw1
+
+	lda $69
+	cmp #0
+	beq move_left
+	jmp move_right
+
+move_left:
+		lda #0
+		sta $69
+
+		lda oam + 15
+		sec
+		sbc #1
+		sta oam + 23
+		sta oam + 15
+		lda oam + 19
+		sec
+		sbc #1
+		sta oam + 27
+		sta oam + 19
+
+		lda oam + 15
+		cmp #0
+		beq move_right
+		jmp player_enemy_collision
+		;jmp enemy_collision
+		jmp exit
+
+move_right:
+		lda #1
+		sta $69
+		lda oam + 15
+		clc
+		adc #1
+		sta oam + 23
+		sta oam + 15
+		lda oam + 19
+		clc
+		adc #1
+		sta oam + 27
+		sta oam + 19
+
+		lda oam + 19
+		clc
+		adc #6 ; allow with width of ship
+		cmp #250
+		beq move_left
+		jmp player_enemy_collision
+		;jmp enemy_collision
+		jmp exit
+
+player_enemy_collision:
+	lda player_dead
+	cmp #0 ; check the player is not currently dead
+	bne enemy_collision
+
+	lda oam ; get player Y
+	clc
+	adc #8 ; add on the enemies height
+	cmp oam + 12 ; is the enemy level with the player
+	bcc enemy_collision
+
+	lda oam + 12 ; get enemy Y
+	clc
+	adc #16 ; add on the enemies height
+	cmp oam ; is the enemy level with the player
+	bcc enemy_collision
+
+	lda oam+3 ; get the players X position	
+	clc
+	adc #8 ; add on the width of the player
+	cmp oam+15 ; is the enemies X larger than the player plus it's width?
+	bcc enemy_collision
+
+	lda oam+15 ; get the enemy X position
+	clc
+	adc #16 ; add on it's width
+	cmp oam+3 ; is the enemies X plus it's width smaller than the player's X position
+	bcc enemy_collision
+
+	dec lives
+	lda #1
+	sta player_dead
+
+	
+
+enemy_collision:
+		lda oam + 12
 		sta cy2
-		lda oam + 11
+		lda oam + 15
 		sta cx2
-		lda #8
+		lda #16
 		sta ch2
 		sta cw2
 		jsr collision_test
@@ -378,7 +580,22 @@ enemy_collision:
 
 		lda #$FF
 		sta oam + 4 ; hide bullet
+		dec boss_lives
 
+		lda boss_lives
+		cmp #0
+		beq boss_dead
+		jmp exit
+
+boss_dead:
+		lda #$FF
+		sta oam + 12 ; hide boss
+		lda #$FF
+		sta oam + 16 ; hide boss
+		lda #$FF
+		sta oam + 20 ; hide boss
+		lda #$FF
+		sta oam + 24 ; hide boss
 
 exit:
 	rts
@@ -399,9 +616,7 @@ exit:
 	jmp input
 
 died:
-	lda lives
-	cmp #0
-	beq game_over
+
 
 	lda #196
 	sta oam
@@ -422,8 +637,7 @@ died:
 	sta player_dead
 	jmp input
 
-game_over:
-	jsr main
+
 
 input:
 	jsr gamepad_poll
