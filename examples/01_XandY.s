@@ -249,18 +249,24 @@ titleloop:
 	; set the Y position (byte 0) of all four parts of the player ship
 	lda #196
 	sta oam
+	lda #204
+	sta oam + 4
 	
 	; set the index number (byte 1) of the sprite pattern
 	ldx #0
 	stx oam+1
+	ldx #1
+	stx oam+5
 	
 	; set the sprite attributes (byte 2)
 	lda #%00000000
 	sta oam+2
+	sta oam+6
 	
 	; set the X position (byte 3)  of all four parts of the player ship
 	lda #120
 	sta oam+3
+	sta oam+7
 
 	jsr spawn_enemy
 	jsr spawn_boss
@@ -302,7 +308,7 @@ mainloop:
 	sta oam+8
 	
 	; set the index number (byte 1) of the sprite pattern
-	ldx #2
+	ldx #11
 	stx oam+9
 	
 	; set the sprite attributes (byte 2)
@@ -318,9 +324,9 @@ mainloop:
 .proc move_enemy
 
 	; bullet dimensions for collision detection
-	lda oam + 4
+	lda oam + 44
 	sta cy1
-	lda oam + 7
+	lda oam + 47
 	sta cx1
 	lda #4
 	sta ch1
@@ -369,7 +375,7 @@ player_enemy_collision:
 	;bne enemy_collision
 	lda oam ; get player Y
 	clc
-	adc #8 ; add on the enemies height
+	adc #16 ; add on the enemies height
 	cmp oam + 8 ; is the enemy level with the player
 	bcc enemy_collision
 
@@ -411,7 +417,7 @@ enemy_collision:
 	bcc exit
 
 	lda #$FF
-	sta oam + 4 ; hide bullet
+	sta oam + 44 ; hide bullet
 
 
 exit:
@@ -429,41 +435,80 @@ exit:
 	lda #5
 	sta boss_lives
 
+;load left side
 	lda #50
 	sta oam + 12
-	lda #2
+	lda #$03
 	sta oam + 13
-	lda #%00001000
+	lda #%00001001
 	sta oam + 14
 	lda #116
 	sta oam + 15
 
-	lda #50
+	lda #58
 	sta oam + 16
-	lda #2
+	lda #$05
 	sta oam + 17
-	lda #%00001000
+	lda #%00001001
 	sta oam + 18
-	lda #124
+	lda #116
 	sta oam + 19
 
-	lda #58
-	sta oam + 20
-	lda #2
-	sta oam + 21
-	lda #%00001000
-	sta oam + 22
+	lda #66
+	sta oam +20
+	lda #$07
+	sta oam +21
+	lda #%00001001
+	sta oam +22
 	lda #116
-	sta oam + 23
-	
-	lda #58
-	sta oam + 24
-	lda #2
-	sta oam + 25
-	lda #%00001000
-	sta oam + 26
+	sta oam +23
+
+	lda #74
+	sta oam +24
+	lda #$09
+	sta oam +25
+	lda #%00001001
+	sta oam +26
+	lda #116
+	sta oam +27
+
+;load right side
+
+	lda #50
+	sta oam + 28
+	lda #$04
+	sta oam + 29
+	lda #%00001001
+	sta oam + 30
 	lda #124
-	sta oam + 27
+	sta oam + 31
+
+	lda #58
+	sta oam + 32
+	lda #$06
+	sta oam + 33
+	lda #%00001001
+	sta oam + 34
+	lda #124
+	sta oam + 35
+
+	lda #66
+	sta oam + 36
+	lda #$08
+	sta oam + 37
+	lda #%00001001
+	sta oam +38
+	lda #124
+	sta oam + 39
+
+	lda #74
+	sta oam + 40
+	lda #10
+	sta oam + 41
+	lda #%00001001
+	sta oam + 42
+	lda #124
+	sta oam + 43
 
 .endproc
 
@@ -473,9 +518,9 @@ exit:
 .proc move_boss
 
 	; bullet dimensions for collision detection
-	lda oam + 4
+	lda oam + 44
 	sta cy1
-	lda oam + 7
+	lda oam + 47
 	sta cx1
 	lda #4
 	sta ch1
@@ -494,13 +539,18 @@ move_left:
 		lda oam + 15
 		sec
 		sbc #1
+		sta oam + 27
 		sta oam + 23
+		sta oam + 19
 		sta oam + 15
-		lda oam + 19
+
+		lda oam + 31
 		sec
 		sbc #1
-		sta oam + 27
-		sta oam + 19
+		sta oam + 43
+		sta oam + 39
+		sta oam + 35
+		sta oam + 31
 
 		lda oam + 15
 		cmp #0
@@ -515,15 +565,20 @@ move_right:
 		lda oam + 15
 		clc
 		adc #1
+		sta oam + 27
 		sta oam + 23
+		sta oam + 19
 		sta oam + 15
-		lda oam + 19
+		
+		lda oam + 31
 		clc
 		adc #1
-		sta oam + 27
-		sta oam + 19
+		sta oam + 43
+		sta oam + 39
+		sta oam + 35
+		sta oam + 31
 
-		lda oam + 19
+		lda oam + 31
 		clc
 		adc #6 ; allow with width of ship
 		cmp #250
@@ -572,14 +627,15 @@ enemy_collision:
 		sta cy2
 		lda oam + 15
 		sta cx2
-		lda #16
+		lda #32
 		sta ch2
+		lda #16
 		sta cw2
 		jsr collision_test
 		bcc exit
 
 		lda #$FF
-		sta oam + 4 ; hide bullet
+		sta oam + 44 ; hide bullet
 		dec boss_lives
 
 		lda boss_lives
@@ -588,14 +644,16 @@ enemy_collision:
 		jmp exit
 
 boss_dead:
+	; hide boss
 		lda #$FF
-		sta oam + 12 ; hide boss
-		lda #$FF
-		sta oam + 16 ; hide boss
-		lda #$FF
-		sta oam + 20 ; hide boss
-		lda #$FF
-		sta oam + 24 ; hide boss
+		sta oam + 12 
+		sta oam + 16
+		sta oam + 20 
+		sta oam + 24 
+		sta oam + 28
+		sta oam + 32
+		sta oam + 36
+		sta oam + 40
 
 exit:
 	rts
@@ -617,21 +675,27 @@ exit:
 
 died:
 
-
 	lda #196
 	sta oam
+	lda #204
+	sta oam + 4
 	
 	; set the index number (byte 1) of the sprite pattern
 	ldx #0
 	stx oam+1
+	ldx #1
+	stx oam+5
 	
 	; set the sprite attributes (byte 2)
 	lda #%00000000
 	sta oam+2
+	sta oam+6
 	
 	; set the X position (byte 3)  of all four parts of the player ship
 	lda #120
 	sta oam+3
+	sta oam+7
+
 
 	lda #0
 	sta player_dead
@@ -653,6 +717,7 @@ input:
 		sbc #2
 		; update the four sprites that make up the ship
 		sta oam + 3
+		sta oam + 7
 		
 not_gamepad_left:
 	lda gamepad
@@ -665,17 +730,27 @@ not_gamepad_left:
         sec
         sbc #2
         sta oam
+		lda oam+4
+		sec
+		sbc #2
+		sta oam + 4
 
 not_gamepad_up:
     lda gamepad ; PRESSING DOWN
     and #PAD_D
     beq not_gamepad_down
         lda oam
+		adc #6
         cmp #240
         beq not_gamepad_down
+		lda oam
         clc
         adc #2
         sta oam
+		lda oam + 4
+		clc
+		adc #2
+		sta oam+4
 
 not_gamepad_down:
 	lda gamepad
@@ -692,28 +767,29 @@ not_gamepad_down:
 		adc #2
 		; update the four sprites that make up the ship
 		sta oam + 3
+		sta oam + 7
 		
 not_gamepad_right:
 	lda gamepad
 	and #PAD_A
 	beq not_gamepad_a
 		; gamepad A button has been pressed
-		lda oam + 4 ; get Y of player bullet
+		lda oam + 44 ; get Y of player bullet
 		cmp #$FF ; see if the sprite is not in use
 		bne not_gamepad_a
 			; sprite is available, place bullet
 			lda oam ; get player Y position
 			sec
 			sbc #1
-			sta oam + 4 ; set bullet Y
-			lda #1
-			sta oam + 5 ; set sprite pattern 4
-			lda #0
-			sta oam + 6 ; set attributes
+			sta oam + 44 ; set bullet Y
+			lda #$02
+			sta oam + 45 ; set sprite pattern 4
+			lda #%00001011
+			sta oam + 46 ; set attributes
 			lda oam + 3 ; get player X position
 			clc
-			adc #2 ; centre bullet on player
-			sta oam + 7 ; set bullet X position
+			adc #3 ; centre bullet on player
+			sta oam + 47 ; set bullet X position
 not_gamepad_a:	
 
 	rts
@@ -725,18 +801,18 @@ not_gamepad_a:
 .segment "CODE"
 
 .proc move_player_bullet
-	lda oam + 4
+	lda oam + 44
 	cmp #$FF ; see if bullet sprite is on screen
 	beq @exit
 		; bullet is on screen, move it up
 		sec
 		sbc #4
-		sta oam + 4
+		sta oam + 44
 		bcs @exit
 			; value carried so we have gone off the top of the screen
 			; hide bullet
 			lda #$FF
-			sta oam + 4
+			sta oam + 44
 
 @exit:
 	rts
@@ -825,7 +901,7 @@ default_palette:
 .byte $11,$11,$21,$31 ; bg2 blue
 .byte $11,$00,$10,$30 ; bg3 greyscale
 
-.byte $11,$06,$17,$28 ; sp0 player
-.byte $11,$08,$19,$2A ; sp1 purple
+.byte $11,$06,$17,$37 ; sp0 player
+.byte $11,$06,$17,$0F ; sp1 purple
 .byte $11,$09,$1A,$2B ; sp2 teal
-.byte $11,$0C,$11,$22 ; sp3 marine
+.byte $11,$0C,$13,$22 ; sp3 marine
