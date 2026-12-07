@@ -300,6 +300,7 @@ mainloop:
 
 	jsr move_enemy
 	jsr boss_shoot
+	jsr boss_bullet_collision
 
  	jmp mainloop
 .endproc
@@ -446,7 +447,7 @@ exit:
 	sta oam + 13
 	lda #%00001001
 	sta oam + 14
-	lda #116
+	lda #180
 	sta oam + 15
 
 	lda #58
@@ -455,7 +456,7 @@ exit:
 	sta oam + 17
 	lda #%00001001
 	sta oam + 18
-	lda #116
+	lda #180
 	sta oam + 19
 
 	lda #66
@@ -464,7 +465,7 @@ exit:
 	sta oam +21
 	lda #%00001001
 	sta oam +22
-	lda #116
+	lda #180
 	sta oam +23
 
 	lda #74
@@ -473,7 +474,7 @@ exit:
 	sta oam +25
 	lda #%00001001
 	sta oam +26
-	lda #116
+	lda #180
 	sta oam +27
 
 ;load right side
@@ -484,7 +485,7 @@ exit:
 	sta oam + 29
 	lda #%00001001
 	sta oam + 30
-	lda #124
+	lda #188
 	sta oam + 31
 
 	lda #58
@@ -493,7 +494,7 @@ exit:
 	sta oam + 33
 	lda #%00001001
 	sta oam + 34
-	lda #124
+	lda #188
 	sta oam + 35
 
 	lda #66
@@ -502,7 +503,7 @@ exit:
 	sta oam + 37
 	lda #%00001001
 	sta oam +38
-	lda #124
+	lda #188
 	sta oam + 39
 
 	lda #74
@@ -511,7 +512,7 @@ exit:
 	sta oam + 41
 	lda #%00001001
 	sta oam + 42
-	lda #124
+	lda #188
 	sta oam + 43
 
 .endproc
@@ -559,6 +560,7 @@ move_left:
 		cmp #0
 		beq move_right
 		jmp player_enemy_collision
+		;jmp boss_bullet_collision
 		;jmp enemy_collision
 		jmp exit
 
@@ -587,6 +589,7 @@ move_right:
 		cmp #250
 		beq move_left
 		jmp player_enemy_collision
+		;jmp boss_bullet_collision
 		;jmp enemy_collision
 		jmp exit
 
@@ -603,7 +606,7 @@ player_enemy_collision:
 
 	lda oam + 12 ; get enemy Y
 	clc
-	adc #16 ; add on the enemies height
+	adc #32 ; add on the enemies height
 	cmp oam ; is the enemy level with the player
 	bcc enemy_collision
 
@@ -667,6 +670,7 @@ exit:
 .segment "CODE"
 
 .proc boss_shoot
+
 	lda oam + 48 ; get Y of boss bullet
 		cmp #$FF ; see if the sprite is not in use
 		bne exit
@@ -686,8 +690,70 @@ exit:
 			clc
 			adc #6
 			sta oam + 51 ; get boss X position
-	exit:
+
+
+
+exit:
 	rts
+.endproc
+
+
+.segment "CODE"
+.proc boss_bullet_collision
+
+	lda oam + 48
+	sta cy1
+	lda oam + 51
+	sta cx1
+	lda #4
+	sta ch1
+	lda #4
+	sta cw1
+
+	lda oam
+	sta cy2
+	lda oam + 3
+	sta cx2
+	lda #16
+	sta ch2
+	lda #8
+	sta cw2
+	jsr collision_test
+	bcc exit
+
+	lda #$FF
+	sta oam + 48
+
+	lda lives
+	sec
+	sbc #1
+	sta lives
+	
+	lda #196
+	sta oam
+	lda #204
+	sta oam + 4
+	
+	; set the index number (byte 1) of the sprite pattern
+	ldx #0
+	stx oam+1
+	ldx #1
+	stx oam+5
+	
+	; set the sprite attributes (byte 2)
+	lda #%00000000
+	sta oam+2
+	sta oam+6
+	
+	; set the X position (byte 3)  of all four parts of the player ship
+	lda #120
+	sta oam+3
+	sta oam+7
+
+
+exit: 
+	rts
+
 .endproc
 
 ;*****************************************************************
