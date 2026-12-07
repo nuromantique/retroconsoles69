@@ -1,6 +1,7 @@
 @del 01_XandY.o
 @del macros.o
 @del neslibs.o
+@del titleletters.o
 @del 01_XandY.nes
 @del 01_XandY.map.txt
 @del 01_XandY.labels.txt
@@ -13,10 +14,11 @@
 "C:\cc65\bin\ca65" 01_XandY.s -g -o 01_XandY.o
 "C:\cc65\bin\ca65" macros.s -g -o macros.o
 "C:\cc65\bin\ca65" neslib.s -g -o neslib.o
+"C:\cc65\bin\ca65" titleletters.s -g -o titleletters.o
 @IF ERRORLEVEL 1 GOTO failure
 @echo.
 @echo Linking...
-"C:\cc65\bin\ld65" -o 01_XandY.nes -C 01_XandY.cfg 01_XandY.o macros.o neslib.o -m 01_XandY.map.txt
+"C:\cc65\bin\ld65" -o 01_XandY.nes -C 01_XandY.cfg 01_XandY.o macros.o neslib.o titleletters.o -m 01_XandY.map.txt 
 @IF ERRORLEVEL 1 GOTO failure
 @echo.
 @echo Success!

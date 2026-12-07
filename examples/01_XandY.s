@@ -58,6 +58,7 @@ oam: .res 256	; sprite OAM data
 ;*****************************************************************
 
 .include "neslib.s"
+.include "titleletters.s"
 
 ;*****************************************************************
 ; Remainder of normal RAM area
@@ -71,6 +72,7 @@ palette: .res 32 ; current palette buffer
 ;*****************************************************************
 
 .segment "CODE"
+
 .proc reset
 	sei			; mask interrupts
 	lda #0
@@ -208,17 +210,15 @@ paletteloop:
 resetgame:
 	lda #255
 	ldx #0
-	clear_penis:
+	clear_sprites:
 		sta oam,x
 		inx
 		inx
 		inx
 		inx
-		bne clear_penis
+		bne clear_sprites
 
-
- 	; draw the title screen
-	jsr display_title_screen
+	jsr display_title_screen ; draw the title screen
 
 	; set our game settings
 	lda #VBLANK_NMI|BG_0000|OBJ_1000
@@ -228,9 +228,8 @@ resetgame:
 
 	jsr ppu_update
 
-
 	; wait for a gamepad button to be pressed
-titleloop:
+titleloop: ; initialisation
 	jsr gamepad_poll
 	lda gamepad
 	and #PAD_A|PAD_B|PAD_START|PAD_SELECT
@@ -241,9 +240,6 @@ titleloop:
 
 	lda #0
 	sta player_dead
-
-	; draw the game screen
-	jsr display_game_screen
 
 	; display the player's ship
 	; set the Y position (byte 0) of all four parts of the player ship
@@ -973,7 +969,8 @@ not_gamepad_a:
 ;*****************************************************************
 ; Display Title Screen
 ;*****************************************************************
- .segment "CODE"
+
+.segment "CODE"
 
 title_text:
 .byte "M E G A  B L A S T",0
@@ -990,20 +987,38 @@ title_attributes:
 
 	jsr clear_nametable ; Clear the 1st name table
 
-	; Write our title text
-	vram_set_address (NAME_TABLE_0_ADDRESS + 4 * 32 + 6)
-	assign_16i text_address, title_text
-	jsr write_text
+	lda $2002		; Read PPU status to reset high-low latch
+	ldx #$3F		; Load high byte of $3F00 into $2006
+	stx $2006
+	ldx #$00		; Load low byte of $3F00 into $2006
+	stx $2006
+copypalloop:			; Start storing palette info
+	lda initial_palette,x	
+	sta $2007
+	inx
+	cpx #4			; loop 4 times
+	beq copypalloop
 
-	; Write our press play text
-	vram_set_address (NAME_TABLE_0_ADDRESS + 20 * 32 + 6)
-	assign_16i text_address, press_play_text
-	jsr write_text
+	lda #$02		; Store sprite info 
+	sta $4014		; into OAM DMA
 
-	; Set the title text to use the 2nd palette entries
-	vram_set_address (ATTRIBUTE_TABLE_0_ADDRESS + 8)
-	assign_16i paddr, title_attributes
-	ldy #0
+
+; Loop to load sprites onto screen
+	LDX #$00
+spriteload:
+	lda hello,x		; Loads one of four values into $0200,x:
+	sta $0200,x 		; x-value, tile #, flip options, y-value
+	inx
+	cpx #$2C		; Loop 44 times (11 tiles with 4 attributes each)
+	bne spriteload
+
+	lda #%10010000		; Enable NMI on vblank, and use
+	sta $2000		; $1000 as background tile address
+
+	lda #%00011110		; Turn on sprites, background,
+	sta $2001		; and clipping for both
+
+
 loop:
 	lda (paddr),y
 	sta PPU_VRAM_IO
@@ -1020,27 +1035,9 @@ loop:
 ; Display Main Game Screen
 ;*****************************************************************
 
-.segment "RODATA"
-; put the data in our data segment of the ROM
-game_screen_mountain:
-.byte 001,002,003,004,001,002,003,004,001,002,003,004,001,002,003,004
-.byte 001,002,003,004,001,002,003,004,001,002,003,004,001,002,003,004
-game_screen_scoreline:
-.byte "SCORE 0000000"
-
 .segment "ZEROPAGE"
 
 paddr: .res 2 ; 16-bit address pointer
-
-.segment "CODE"
-.proc display_game_screen
-	jsr ppu_off ; Wait for the screen to be drawn and then turn off drawing
-
-	jsr clear_nametable ; Clear the 1st name table
-
-	jsr ppu_update ; Wait until the screen has been drawn
-	rts
-.endproc
 
 ;*****************************************************************
 ; Our default palette table has 16 entries for tiles and 16 entries for sprites
