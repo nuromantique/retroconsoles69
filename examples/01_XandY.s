@@ -286,8 +286,9 @@ mainloop:
 
 	jsr player_actions
 	jsr move_player_bullet
-	jsr move_enemy
+	jsr move_boss_bullet
 	jsr move_boss
+
 
 	lda lives
 	cmp #0
@@ -296,6 +297,9 @@ mainloop:
 	lda boss_lives
 	cmp #0
 	beq resetgame
+
+	jsr move_enemy
+	jsr boss_shoot
 
  	jmp mainloop
 .endproc
@@ -417,7 +421,7 @@ enemy_collision:
 	bcc exit
 
 	lda #$FF
-	sta oam + 44 ; hide bullet
+	sta oam + 44
 
 
 exit:
@@ -512,8 +516,6 @@ exit:
 
 .endproc
 
-
-
 .segment "CODE"
 .proc move_boss
 
@@ -533,6 +535,7 @@ exit:
 	jmp move_right
 
 move_left:
+		
 		lda #0
 		sta $69
 
@@ -661,6 +664,31 @@ exit:
 		
 .endproc
 
+.segment "CODE"
+
+.proc boss_shoot
+	lda oam + 48 ; get Y of boss bullet
+		cmp #$FF ; see if the sprite is not in use
+		bne exit
+			; sprite is available, place bullet
+			lda oam + 12
+			clc
+			adc #32 
+			sta oam + 48 ; set bullet Y
+
+			lda #$02
+			sta oam + 49
+
+			lda #%00001011
+			sta oam + 50 ; set attributes
+
+			lda oam + 15
+			clc
+			adc #6
+			sta oam + 51 ; get boss X position
+	exit:
+	rts
+.endproc
 
 ;*****************************************************************
 ; Check for the game controller, move the player or fire a bullet
@@ -784,13 +812,49 @@ not_gamepad_right:
 			sta oam + 44 ; set bullet Y
 			lda #$02
 			sta oam + 45 ; set sprite pattern 4
-			lda #%00001011
+			lda #%00001010
 			sta oam + 46 ; set attributes
 			lda oam + 3 ; get player X position
 			clc
 			adc #3 ; centre bullet on player
 			sta oam + 47 ; set bullet X position
-not_gamepad_a:	
+not_gamepad_a:
+
+	lda gamepad
+	and #PAD_START
+        beq NOT_START
+        pauseLogic:
+        php
+
+        lda #1
+        sta pause
+
+            pressingStart:
+                jsr gamepad_poll
+                lda gamepad
+                and #PAD_START
+                bne pressingStart
+
+            gamepaused:
+                jsr gamepad_poll
+                lda gamepad
+                and #PAD_START
+                beq gamepaused
+
+            releasingStart:
+                jsr gamepad_poll
+                lda gamepad
+                and #PAD_START
+                bne releasingStart
+
+        lda #0 
+        sta pause
+
+        plp
+		
+		NOT_START:
+        lda #1
+        sta nmi_ready
 
 	rts
 .endproc
@@ -814,6 +878,28 @@ not_gamepad_a:
 			lda #$FF
 			sta oam + 44
 
+@exit:
+	rts
+.endproc
+
+.segment "CODE"
+
+.proc move_boss_bullet
+	lda oam + 48
+	cmp #$FF ; see if bullet sprite is on screen
+	beq @exit
+		; bullet is on screen, move it down
+		lda oam + 48
+		clc
+		adc #4
+		sta oam + 48
+		lda oam + 48
+		cmp #242 ; divisible by 4
+		bne @exit
+			; value carried so we have gone off the bottom of the screen
+			; hide bullet
+			lda #$FF
+			sta oam + 48
 @exit:
 	rts
 .endproc
@@ -903,5 +989,5 @@ default_palette:
 
 .byte $11,$06,$17,$37 ; sp0 player
 .byte $11,$06,$17,$0F ; sp1 purple
-.byte $11,$09,$1A,$2B ; sp2 teal
+.byte $11,$22,$22,$22 ; sp2 teal
 .byte $11,$0C,$13,$22 ; sp3 marine

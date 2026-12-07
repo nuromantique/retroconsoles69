@@ -72,6 +72,8 @@ nmi_ready:		.res 1 ; set to 1 to push a PPU frame update,
 ppu_ctl0:		.res 1 ; PPU Control Register 2 Value
 ppu_ctl1:		.res 1 ; PPU Control Register 2 Value
 
+pause: .res 1 
+
 .include "macros.s"
 
 ;*****************************************************************
