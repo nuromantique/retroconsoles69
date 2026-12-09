@@ -266,6 +266,7 @@ titleloop: ; initialisation
 
 	jsr spawn_enemy
 	jsr spawn_boss
+	jsr hud
 	lda #0
 	sta $67
 
@@ -297,6 +298,7 @@ mainloop:
 	jsr move_enemy
 	jsr boss_shoot
 	jsr boss_bullet_collision
+	jsr update_hud
 
  	jmp mainloop
 .endproc
@@ -963,6 +965,80 @@ not_gamepad_a:
 			lda #$FF
 			sta oam + 48
 @exit:
+	rts
+.endproc
+
+
+.segment "CODE"
+.proc hud
+
+setup_hud:
+	lda #10
+	sta oam + 52
+
+	lda #$02
+	sta oam + 53
+
+	lda #%00001010
+	sta oam + 54
+
+	lda #10
+	sta oam + 55
+
+
+
+	lda #10
+	sta oam + 56
+
+	lda #$02
+	sta oam + 57
+
+	lda #%00001010
+	sta oam + 58
+
+	lda #15
+	sta oam + 59
+
+
+
+	lda #10
+	sta oam + 60
+
+	lda #$02
+	sta oam + 61
+
+	lda #%00001010
+	sta oam + 62
+
+	lda #20
+	sta oam + 63
+
+	rts
+.endproc
+
+
+.segment "CODE"
+.proc update_hud
+
+	lda lives
+	cmp #2
+	beq two_lives
+	cmp #1
+	beq one_life
+
+	jmp exit
+
+two_lives:
+	lda #$FF
+	sta oam + 60
+	jmp exit
+
+one_life:
+	lda #$FF
+	sta oam + 56
+	jmp exit
+
+exit:
 	rts
 .endproc
 
