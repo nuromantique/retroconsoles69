@@ -218,14 +218,15 @@ resetgame:
 		inx
 		bne clear_sprites
 
-	jsr display_title_screen ; draw the title screen
-
-	; set our game settings
-	lda #VBLANK_NMI|BG_0000|OBJ_1000
+	lda #VBLANK_NMI|BG_0000|OBJ_0000
    	sta ppu_ctl0
    	lda #BG_ON|OBJ_ON
    	sta ppu_ctl1
 
+	jsr display_title_screen ; draw the title screen
+
+	; set our game settings
+	
 	jsr ppu_update
 
 	; wait for a gamepad button to be pressed
@@ -273,6 +274,8 @@ titleloop: ; initialisation
 	lda #0
 	sta $67
 
+	lda #VBLANK_NMI|BG_0000|OBJ_1000
+   	sta ppu_ctl0
 	jsr ppu_update
 
 
@@ -287,9 +290,7 @@ mainloop:
 	; update the game logic
 	jsr player_actions
 	jsr move_player_bullet
-	jsr move_boss_bullet
-	jsr move_boss
-
+	
 	; check if the player is dead or the boss is dead and reset the game if so
 	lda lives
 	cmp #0
@@ -301,7 +302,9 @@ mainloop:
 
 	; update the enemy and boss logic and hud
 	jsr move_enemy
+	jsr move_boss
 	jsr boss_shoot
+	jsr move_boss_bullet
 	jsr boss_bullet_collision
 	jsr update_hud
 
@@ -1059,65 +1062,30 @@ exit:
 .endproc
 
 ;*****************************************************************
-; Display Title Screen
+; murt title screen things
 ;*****************************************************************
 
 .segment "CODE"
-
-title_text:
-.byte "M E G A  B L A S T",0
-
-press_play_text:
-.byte "PRESS FIRE TO BEGIN",0
-
-title_attributes:
-.byte %00000101,%00000101,%00000101,%00000101
-.byte %00000101,%00000101,%00000101,%00000101
 
 .proc display_title_screen
 	jsr ppu_off ; Wait for the screen to be drawn and then turn off drawing
 
 	jsr clear_nametable ; Clear the 1st name table
 
-	lda $2002		; Read PPU status to reset high-low latch
-	ldx #$3F		; Load high byte of $3F00 into $2006
-	stx $2006
-	ldx #$00		; Load low byte of $3F00 into $2006
-	stx $2006
-copypalloop:			; Start storing palette info
-	lda initial_palette,x	
-	sta $2007
-	inx
-	cpx #4			; loop 4 times
-	beq copypalloop
+	; B
+	lda #100
+	sta oam+92
+	; set the index number (byte 1) of the sprite pattern
+	ldx #$51
+	stx oam+93
+	; set the sprite attributes (byte 2)
+	lda #%00001000
+	sta oam+94
+	; set the X position (byte 3) 
+	lda #120
+	sta oam+95
 
-	lda #$02		; Store sprite info 
-	sta $4014		; into OAM DMA
-
-
-; Loop to load sprites onto screen
-	LDX #$00
-spriteload:
-	lda hello,x		; Loads one of four values into $0200,x:
-	sta $0200,x 		; x-value, tile #, flip options, y-value
-	inx
-	cpx #$2C		; Loop 44 times (11 tiles with 4 attributes each)
-	bne spriteload
-
-	lda #%10010000		; Enable NMI on vblank, and use
-	sta $2000		; $1000 as background tile address
-
-	lda #%00011110		; Turn on sprites, background,
-	sta $2001		; and clipping for both
-
-
-loop:
-	lda (paddr),y
-	sta PPU_VRAM_IO
-	iny
-	cpy #8
-	bne loop
-
+	
 	jsr ppu_update ; Wait until the screen has been drawn
 
 	rts
