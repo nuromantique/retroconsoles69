@@ -235,9 +235,9 @@ titleloop: ; initialisation
 	and #PAD_A|PAD_B|PAD_START|PAD_SELECT
 	beq titleloop
 
+	; set the number of lives and player dead flag
 	lda #3
 	sta lives
-
 	lda #0
 	sta player_dead
 
@@ -264,9 +264,12 @@ titleloop: ; initialisation
 	sta oam+3
 	sta oam+7
 
+	; spawns the boxes and the boss and displays the HUD
 	jsr spawn_enemy
 	jsr spawn_boss
 	jsr hud
+
+	; set the initial direction of the enemy
 	lda #0
 	sta $67
 
@@ -281,12 +284,13 @@ mainloop:
 	; time has changed update the lasttime value
 	sta lasttime
 
+	; update the game logic
 	jsr player_actions
 	jsr move_player_bullet
 	jsr move_boss_bullet
 	jsr move_boss
 
-
+	; check if the player is dead or the boss is dead and reset the game if so
 	lda lives
 	cmp #0
 	beq resetgame
@@ -295,6 +299,7 @@ mainloop:
 	cmp #0
 	beq resetgame
 
+	; update the enemy and boss logic and hud
 	jsr move_enemy
 	jsr boss_shoot
 	jsr boss_bullet_collision
@@ -304,6 +309,9 @@ mainloop:
 .endproc
 
 
+;*****************************************************************
+; ENEMY LOGIC
+;*****************************************************************
 
 .segment "CODE"
 .proc spawn_enemy
@@ -336,12 +344,14 @@ mainloop:
 	lda #4
 	sta cw1
 
+	; check the direction of the enemy and move it left or right
 	lda $67
-	cmp #0
+	cmp #0 ; 0 is left, 1 is right
 	beq move_left
 	jmp move_right
 
 move_left:
+		; move the enemy left
 		lda #0
 		sta $67
 		lda oam + 11
@@ -352,10 +362,10 @@ move_left:
 		cmp #20
 		beq move_right
 		jmp player_enemy_collision
-		;jmp enemy_collision
 		jmp exit
 
 move_right:
+		; move the enemy right
 		lda #1
 		sta $67
 		lda oam + 11
@@ -366,10 +376,8 @@ move_right:
 		lda oam + 11 ; get current X of ship
 		clc
 		adc #1
-		; update the four sprites that make up the ship
 		sta oam + 11
 		jmp player_enemy_collision
-		;jmp enemy_collision
 		jmp exit
 
 player_enemy_collision:
@@ -400,6 +408,7 @@ player_enemy_collision:
 	cmp oam+3 ; is the enemies X plus it's width smaller than the player's X position
 	bcc enemy_collision
 
+	; decrease lives if the player has collided
 	dec lives
 	lda #1
 	sta player_dead
@@ -409,6 +418,7 @@ player_enemy_collision:
 
 enemy_collision:
 
+	; check for collision between the player bullet and the enemy
 	lda oam + 8
 	sta cy2
 	lda oam + 11
@@ -419,6 +429,7 @@ enemy_collision:
 	jsr collision_test
 	bcc exit
 
+	; hide the enemy sprite 
 	lda #$FF
 	sta oam + 44
 
@@ -430,7 +441,9 @@ exit:
 .endproc
 
 
-
+;*****************************************************************
+; BOSS LOGIC
+;*****************************************************************
 
 .segment "CODE"
 .proc spawn_boss
@@ -969,10 +982,15 @@ not_gamepad_a:
 .endproc
 
 
+;*****************************************************************
+; HUD
+;*****************************************************************
+
 .segment "CODE"
 .proc hud
 
 setup_hud:
+	; set the 4 bytes for the first life sprite
 	lda #10
 	sta oam + 52
 
@@ -985,8 +1003,7 @@ setup_hud:
 	lda #10
 	sta oam + 55
 
-
-
+	; set the 4 bytes for the second life sprite
 	lda #10
 	sta oam + 56
 
@@ -999,8 +1016,7 @@ setup_hud:
 	lda #15
 	sta oam + 59
 
-
-
+	; set the 4 bytes for the third life sprite
 	lda #10
 	sta oam + 60
 
@@ -1020,10 +1036,10 @@ setup_hud:
 .segment "CODE"
 .proc update_hud
 
-	lda lives
-	cmp #2
+	lda lives ; load the number of lives remaining
+	cmp #2 ; if 2 lives remaining remove one from the hud
 	beq two_lives
-	cmp #1
+	cmp #1 ; if 1 life remaining remove another from the hud
 	beq one_life
 
 	jmp exit
