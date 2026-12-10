@@ -46,6 +46,10 @@ player_dead: .res 1 ; 03
 
 boss_lives: .res 1 ; 04
 
+should_title: .res 1
+should_gameover: .res 1
+should_win: .res 1
+
 ;*****************************************************************
 ; Sprite OAM Data area - copied to VRAM in NMI routine
 ;*****************************************************************
@@ -108,6 +112,14 @@ clear_ram:
 	bne clear_ram
 
 	; place all sprites offscreen at Y=255
+
+	lda #0 ;on first pass, should be title screen
+	sta should_gameover
+	sta should_win
+
+	lda #1
+	sta should_title
+
 	lda #255
 	ldx #0
 clear_oam:
@@ -223,7 +235,7 @@ resetgame:
    	lda #BG_ON|OBJ_ON
    	sta ppu_ctl1
 
-	jsr display_title_screen ; draw the title screen
+	jsr display_title_screen ; draw the title scre
 
 	; set our game settings
 	
@@ -234,7 +246,7 @@ titleloop: ; initialisation
 	jsr gamepad_poll
 	lda gamepad
 	and #PAD_A|PAD_B|PAD_START|PAD_SELECT
-	beq titleloop
+	beq titleloop ; if no button pressed, loop back and check again
 
 	; set the number of lives and player dead flag
 	lda #3
@@ -294,11 +306,11 @@ mainloop:
 	; check if the player is dead or the boss is dead and reset the game if so
 	lda lives
 	cmp #0
-	beq resetgame
+	beq gameover
 
 	lda boss_lives
 	cmp #0
-	beq resetgame
+	beq win
 
 	; update the enemy and boss logic and hud
 	jsr move_enemy
@@ -309,6 +321,26 @@ mainloop:
 	jsr update_hud
 
  	jmp mainloop
+gameover:
+	lda #0
+	sta should_title
+	sta should_win
+
+	lda #1
+	sta should_gameover
+
+	jmp resetgame
+
+win:
+	lda #0
+	sta should_title
+	sta should_gameover
+
+	lda #1
+	sta should_win
+
+	jmp resetgame
+
 .endproc
 
 
@@ -1077,8 +1109,33 @@ exit:
 	; While that may be true,
 	; I don't care
 
-	; BOAT
+	; check three reserved bytes: if the first is 1, then show title, if the second is 1, then show gameover, if the third is 1, then show win
 
+	lda should_title
+	cmp #1
+	bne check_gameover
+	jmp titlescreen
+
+check_gameover:
+	lda should_gameover
+	cmp #1
+	bne check_win
+	jmp gameover
+
+check_win:
+	lda should_win
+	cmp #1
+	bne done
+	jmp gamewin
+
+done:
+	jsr ppu_update
+	rts
+
+	; ------------------------------------------------------------- TITLE SCREEN
+
+	; BOAT
+titlescreen:
 	; B
 	; Y position
 	lda #30
@@ -1270,15 +1327,47 @@ exit:
 	lda #134
 	sta oam+147
 
+	jsr ppu_update ; Wait until the screen has been drawn
+	rts
+
+gameover:
+
+	;T
+	lda #200
+	sta oam+148
+	; set the index number (byte 1) of the sprite pattern
+	ldx #$54
+	stx oam+149
+	; set the sprite attributes (byte 2)
+	lda #%00001010
+	sta oam+150
+	; set the X position (byte 3) 
+	lda #134
+	sta oam+151
 
 	jsr ppu_update ; Wait until the screen has been drawn
-
 	rts
+
+gamewin:
+	
+	;T
+	lda #200
+	sta oam+152
+	; set the index number (byte 1) of the sprite pattern
+	ldx #$52
+	stx oam+153
+	; set the sprite attributes (byte 2)
+	lda #%00001010
+	sta oam+154
+	; set the X position (byte 3) 
+	lda #134
+	sta oam+155
+
+	jsr ppu_update ; Wait until the screen has been drawn
+	rts
+
 .endproc
 
-;*****************************************************************
-; Display Main Game Screen
-;*****************************************************************
 
 .segment "ZEROPAGE"
 
