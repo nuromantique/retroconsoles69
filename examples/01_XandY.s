@@ -1054,7 +1054,7 @@ setup_hud:
 	lda #%00000000
 	sta oam + 58
 
-	lda #15
+	lda #17
 	sta oam + 59
 
 	; set the 4 bytes for the third life sprite
@@ -1067,7 +1067,7 @@ setup_hud:
 	lda #%00000000
 	sta oam + 62
 
-	lda #20
+	lda #24
 	sta oam + 63
 
 
