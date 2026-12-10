@@ -528,6 +528,7 @@ exit:
 	sta oam + 42
 	lda #188
 	sta oam + 43
+	
 
 .endproc
 
@@ -1072,20 +1073,204 @@ exit:
 
 	jsr clear_nametable ; Clear the 1st name table
 
+	; I know what you're thinking, viewer. You're thinking "Morten, this is ridiculous. Surely there is a quicker and easier way to do this." And viewer,
+	; While that may be true,
+	; I don't care
+
+	; BOAT
+
 	; B
-	lda #100
+	; Y position
+	lda #30
 	sta oam+92
 	; set the index number (byte 1) of the sprite pattern
-	ldx #$51
+	ldx #$42
 	stx oam+93
 	; set the sprite attributes (byte 2)
-	lda #%00001000
+	lda #%00001010
 	sta oam+94
 	; set the X position (byte 3) 
-	lda #120
+	lda #108
 	sta oam+95
 
-	
+	; O
+	; Y position
+	lda #30
+	sta oam+96
+	; set the index number (byte 1) of the sprite pattern
+	ldx #$51
+	stx oam+97
+	; set the sprite attributes (byte 2)
+	lda #%00001010
+	sta oam+98
+	; set the X position (byte 3) 
+	lda #118
+	sta oam+99
+
+	; A
+	; Y position
+	lda #30
+	sta oam+100
+	; set the index number (byte 1) of the sprite pattern
+	ldx #$41
+	stx oam+101
+	; set the sprite attributes (byte 2)
+	lda #%00001010
+	sta oam+102
+	; set the X position (byte 3) 
+	lda #130
+	sta oam+103
+
+	; T
+	; Y position
+	lda #30
+	sta oam+252
+	; set the index number (byte 1) of the sprite pattern
+	ldx #$54
+	stx oam+253
+	; set the sprite attributes (byte 2)
+	lda #%00001010
+	sta oam+254
+	; set the X position (byte 3) 
+	lda #140
+	sta oam+255
+
+	; PRESS 
+
+	;P
+	lda #200
+	sta oam+108
+	; set the index number (byte 1) of the sprite pattern
+	ldx #$70
+	stx oam+109
+	; set the sprite attributes (byte 2)
+	lda #%00001010
+	sta oam+110
+	; set the X position (byte 3) 
+	lda #50
+	sta oam+111
+
+	;R
+	lda #200
+	sta oam+112
+	; set the index number (byte 1) of the sprite pattern
+	ldx #$52
+	stx oam+113
+	; set the sprite attributes (byte 2)
+	lda #%00001010
+	sta oam+114
+	; set the X position (byte 3) 
+	lda #58
+	sta oam+115
+
+	;E
+	lda #200
+	sta oam+116
+	; set the index number (byte 1) of the sprite pattern
+	ldx #$45
+	stx oam+117
+	; set the sprite attributes (byte 2)
+	lda #%00001010
+	sta oam+118
+	; set the X position (byte 3) 
+	lda #66
+	sta oam+119
+
+	;S
+	lda #200
+	sta oam+120
+	; set the index number (byte 1) of the sprite pattern
+	ldx #$53
+	stx oam+121
+	; set the sprite attributes (byte 2)
+	lda #%00001010
+	sta oam+122
+	; set the X position (byte 3) 
+	lda #74
+	sta oam+123
+
+	;S
+	lda #200
+	sta oam+124
+	; set the index number (byte 1) of the sprite pattern
+	ldx #$53
+	stx oam+125
+	; set the sprite attributes (byte 2)
+	lda #%00001010
+	sta oam+126
+	; set the X position (byte 3) 
+	lda #82
+	sta oam+127
+
+
+	; START
+
+	;S
+	lda #200
+	sta oam+128
+	; set the index number (byte 1) of the sprite pattern
+	ldx #$53
+	stx oam+129	
+	; set the sprite attributes (byte 2)
+	lda #%00001010
+	sta oam+130
+	; set the X position (byte 3) 
+	lda #102
+	sta oam+131
+
+	;T
+	lda #200
+	sta oam+132
+	; set the index number (byte 1) of the sprite pattern
+	ldx #$54
+	stx oam+133
+	; set the sprite attributes (byte 2)
+	lda #%00001010
+	sta oam+134
+	; set the X position (byte 3) 
+	lda #110
+	sta oam+135
+
+	;A
+	lda #200
+	sta oam+136
+	; set the index number (byte 1) of the sprite pattern
+	ldx #$41
+	stx oam+137	
+	; set the sprite attributes (byte 2)
+	lda #%00001010
+	sta oam+138
+	; set the X position (byte 3) 
+	lda #118
+	sta oam+139
+
+	;R
+	lda #200
+	sta oam+140
+	; set the index number (byte 1) of the sprite pattern
+	ldx #$52
+	stx oam+141
+	; set the sprite attributes (byte 2)
+	lda #%00001010
+	sta oam+142
+	; set the X position (byte 3) 
+	lda #126
+	sta oam+143
+
+	;T
+	lda #200
+	sta oam+144
+	; set the index number (byte 1) of the sprite pattern
+	ldx #$54
+	stx oam+145
+	; set the sprite attributes (byte 2)
+	lda #%00001010
+	sta oam+146
+	; set the X position (byte 3) 
+	lda #134
+	sta oam+147
+
+
 	jsr ppu_update ; Wait until the screen has been drawn
 
 	rts
