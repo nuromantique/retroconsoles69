@@ -694,6 +694,7 @@ enemy_collision:
 		lda #$FF
 		sta oam + 44 ; hide bullet
 		dec boss_lives
+		inc score
 
 		lda boss_lives
 		cmp #0
@@ -1034,10 +1035,10 @@ setup_hud:
 	lda #10
 	sta oam + 52
 
-	lda #$02
+	lda #$0F
 	sta oam + 53
 
-	lda #%00001010
+	lda #%00000000
 	sta oam + 54
 
 	lda #10
@@ -1047,10 +1048,10 @@ setup_hud:
 	lda #10
 	sta oam + 56
 
-	lda #$02
+	lda #$0F
 	sta oam + 57
 
-	lda #%00001010
+	lda #%00000000
 	sta oam + 58
 
 	lda #15
@@ -1060,10 +1061,10 @@ setup_hud:
 	lda #10
 	sta oam + 60
 
-	lda #$02
+	lda #$0F
 	sta oam + 61
 
-	lda #%00001010
+	lda #%00000000
 	sta oam + 62
 
 	lda #20
@@ -1128,13 +1129,13 @@ setup_hud:
 	jmp exit
 
 two_lives:
-	lda #$FF
-	sta oam + 60
+	lda #%00001010
+	sta oam + 62
 	jmp exit
 
 one_life:
-	lda #$FF
-	sta oam + 56
+	lda #%00001010
+	sta oam + 58
 	jmp exit
 
 exit:
@@ -1167,47 +1168,47 @@ exit:
 	jmp exit
 
 score_1:
-	lda #$01
+	lda #$31
 	sta oam + 253
 	jmp exit
 
 score_2:
-	lda #$02
+	lda #$32
 	sta oam + 253
 	jmp exit
 
 score_3:
-	lda #$03
+	lda #$33
 	sta oam + 253
 	jmp exit
 
 score_4:
-	lda #$04
+	lda #$34
 	sta oam + 253
 	jmp exit
 
 score_5:
-	lda #$05
+	lda #$35
 	sta oam + 253
 	jmp exit
 
 score_6:
-	lda #$06
+	lda #$36
 	sta oam + 253
 	jmp exit
 
 score_7:
-	lda #$07
+	lda #$37
 	sta oam + 253
 	jmp exit
 
 score_8:
-	lda #$08
+	lda #$38
 	sta oam + 253
 	jmp exit
 
 score_9:
-	lda #$09
+	lda #$39
 	sta oam + 253
 	jmp exit
 
