@@ -13,8 +13,6 @@ macros.o:
 neslib.o:
     CODE              Offs=000947  Size=0000A6  Align=00001  Fill=0000
     ZEROPAGE          Offs=00001A  Size=00000F  Align=00001  Fill=0000
-titleletters.o:
-    CODE              Offs=0009ED  Size=0000B0  Align=00001  Fill=0000
 
 
 Segment list:
@@ -26,8 +24,8 @@ TILES                 000000  001FFF  002000  00001
 ZEROPAGE              000000  000028  000029  00001
 OAM                   000200  0002FF  000100  00001
 BSS                   000300  00031F  000020  00001
-CODE                  008000  008A9C  000A9D  00001
-RODATA                008A9D  008ABC  000020  00001
+CODE                  008000  0089EC  0009ED  00001
+RODATA                0089ED  008A0C  000020  00001
 VECTORS               00FFFA  00FFFF  000006  00001
 
 
