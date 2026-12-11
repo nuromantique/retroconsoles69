@@ -248,6 +248,17 @@ titleloop: ; initialisation
 	and #PAD_A|PAD_B|PAD_START|PAD_SELECT
 	beq titleloop ; if no button pressed, loop back and check again
 
+	lda #255
+	ldx #0
+	clear_sp:  ; clear sprites (namely the title screen tiles) from OAM, shit gets weird otherwise
+		sta oam,x
+		inx
+		inx
+		inx
+		inx
+		bne clear_sp
+
+
 	; set the number of lives and player dead flag
 	lda #3
 	sta lives
@@ -302,6 +313,7 @@ mainloop:
 	; update the game logic
 	jsr player_actions
 	jsr move_player_bullet
+	jsr boss_shoot
 	
 	; check if the player is dead or the boss is dead and reset the game if so
 	lda lives
@@ -315,7 +327,7 @@ mainloop:
 	; update the enemy and boss logic and hud
 	jsr move_enemy
 	jsr move_boss
-	jsr boss_shoot
+	
 	jsr move_boss_bullet
 	jsr boss_bullet_collision
 	jsr update_hud
@@ -1108,7 +1120,6 @@ exit:
 	; I know what you're thinking, viewer. You're thinking "Morten, this is ridiculous. Surely there is a quicker and easier way to do this." And viewer,
 	; While that may be true,
 	; I don't care
-
 	; check three reserved bytes: if the first is 1, then show title, if the second is 1, then show gameover, if the third is 1, then show win
 
 	lda should_title
@@ -1133,199 +1144,40 @@ done:
 	rts
 
 	; ------------------------------------------------------------- TITLE SCREEN
-
-	; BOAT
 titlescreen:
-	; B
-	; Y position
-	lda #30
-	sta oam+92
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$42
-	stx oam+93
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+94
-	; set the X position (byte 3) 
-	lda #108
-	sta oam+95
 
-	; O
-	; Y position
-	lda #30
-	sta oam+96
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$51
-	stx oam+97
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+98
-	; set the X position (byte 3) 
-	lda #118
-	sta oam+99
+	; took a lot of evil fucking around and looking on the internet but basically reads in a predefined string with attached tile values from titleletters.ss
+	; BOAT GOES HERE
 
-	; A
-	; Y position
-	lda #30
-	sta oam+100
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$41
-	stx oam+101
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+102
-	; set the X position (byte 3) 
-	lda #130
-	sta oam+103
+	lda $2002		; Read PPU status to reset high-low latch
+	ldx #$3F		; Load high byte of $3F00 into $2006
+	stx $2006
+	ldx #$00		; Load low byte of $3F00 into $2006
+	stx $2006
 
-	; T
-	; Y position
-	lda #30
-	sta oam+252
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$54
-	stx oam+253
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+254
-	; set the X position (byte 3) 
-	lda #140
-	sta oam+255
+; loop to load sprites onto screen
+	ldx #$00 ; counter
+spriteload:
+	lda hello,x		; Loads one of four values into $0200,x:
+	sta $0200,x 		; x-value, tile #, flip options, y-value
+	inx
+	cpx #$38	; Loop 56 times 
+	bne spriteload
 
-	; PRESS 
+	lda #%10010000		; Enable NMI on vblank, and use
+	sta $2000		; $1000 as background tile address
 
-	;P
-	lda #200
-	sta oam+108
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$70
-	stx oam+109
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+110
-	; set the X position (byte 3) 
-	lda #50
-	sta oam+111
-
-	;R
-	lda #200
-	sta oam+112
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$52
-	stx oam+113
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+114
-	; set the X position (byte 3) 
-	lda #58
-	sta oam+115
-
-	;E
-	lda #200
-	sta oam+116
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$45
-	stx oam+117
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+118
-	; set the X position (byte 3) 
-	lda #66
-	sta oam+119
-
-	;S
-	lda #200
-	sta oam+120
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$53
-	stx oam+121
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+122
-	; set the X position (byte 3) 
-	lda #74
-	sta oam+123
-
-	;S
-	lda #200
-	sta oam+124
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$53
-	stx oam+125
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+126
-	; set the X position (byte 3) 
-	lda #82
-	sta oam+127
+	lda #%00011110		; Turn on sprites, background,
+	sta $2001		; and clipping for both
 
 
-	; START
+loop:
+	lda (paddr),y
+	sta PPU_VRAM_IO
+	iny
+	cpy #8
+	bne loop
 
-	;S
-	lda #200
-	sta oam+128
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$53
-	stx oam+129	
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+130
-	; set the X position (byte 3) 
-	lda #102
-	sta oam+131
-
-	;T
-	lda #200
-	sta oam+132
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$54
-	stx oam+133
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+134
-	; set the X position (byte 3) 
-	lda #110
-	sta oam+135
-
-	;A
-	lda #200
-	sta oam+136
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$41
-	stx oam+137	
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+138
-	; set the X position (byte 3) 
-	lda #118
-	sta oam+139
-
-	;R
-	lda #200
-	sta oam+140
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$52
-	stx oam+141
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+142
-	; set the X position (byte 3) 
-	lda #126
-	sta oam+143
-
-	;T
-	lda #200
-	sta oam+144
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$54
-	stx oam+145
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+146
-	; set the X position (byte 3) 
-	lda #134
-	sta oam+147
 
 	jsr ppu_update ; Wait until the screen has been drawn
 	rts

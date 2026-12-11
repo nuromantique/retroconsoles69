@@ -1,7 +1,7 @@
 Modules list:
 -------------
 01_XandY.o:
-    CODE              Offs=000000  Size=000892  Align=00001  Fill=0000
+    CODE              Offs=000000  Size=000741  Align=00001  Fill=0000
     RODATA            Offs=000000  Size=000020  Align=00001  Fill=0000
     BSS               Offs=000000  Size=000020  Align=00001  Fill=0000
     ZEROPAGE          Offs=000000  Size=000019  Align=00001  Fill=0000
@@ -11,10 +11,10 @@ Modules list:
     OAM               Offs=000000  Size=000100  Align=00001  Fill=0000
 macros.o:
 neslib.o:
-    CODE              Offs=000892  Size=0000A6  Align=00001  Fill=0000
+    CODE              Offs=000741  Size=0000A6  Align=00001  Fill=0000
     ZEROPAGE          Offs=000019  Size=00000F  Align=00001  Fill=0000
 titleletters.o:
-    CODE              Offs=000938  Size=0000B0  Align=00001  Fill=0000
+    CODE              Offs=0007E7  Size=00003C  Align=00001  Fill=0000
 
 
 Segment list:
@@ -26,8 +26,8 @@ TILES                 000000  001FFF  002000  00001
 ZEROPAGE              000000  000027  000028  00001
 OAM                   000200  0002FF  000100  00001
 BSS                   000300  00031F  000020  00001
-CODE                  008000  0089E7  0009E8  00001
-RODATA                0089E8  008A07  000020  00001
+CODE                  008000  008822  000823  00001
+RODATA                008823  008842  000020  00001
 VECTORS               00FFFA  00FFFF  000006  00001
 
 
