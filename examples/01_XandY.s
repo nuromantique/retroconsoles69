@@ -43,6 +43,7 @@ lasttime: .res 1
 
 lives: .res 1 ; 02
 player_dead: .res 1 ; 03
+score: .res 1
 
 boss_lives: .res 1 ; 04
 
@@ -264,6 +265,8 @@ titleloop: ; initialisation
 	sta lives
 	lda #0
 	sta player_dead
+	lda #0
+	sta score
 
 	; display the player's ship
 	; set the Y position (byte 0) of all four parts of the player ship
@@ -330,7 +333,8 @@ mainloop:
 	
 	jsr move_boss_bullet
 	jsr boss_bullet_collision
-	jsr update_hud
+	jsr update_lives
+	jsr update_score
 
  	jmp mainloop
 gameover:
@@ -702,6 +706,7 @@ enemy_collision:
 		lda #$FF
 		sta oam + 44 ; hide bullet
 		dec boss_lives
+		inc score
 
 		lda boss_lives
 		cmp #0
@@ -1042,10 +1047,10 @@ setup_hud:
 	lda #10
 	sta oam + 52
 
-	lda #$02
+	lda #$0F
 	sta oam + 53
 
-	lda #%00001010
+	lda #%00000000
 	sta oam + 54
 
 	lda #10
@@ -1055,34 +1060,77 @@ setup_hud:
 	lda #10
 	sta oam + 56
 
-	lda #$02
+	lda #$0F
 	sta oam + 57
 
-	lda #%00001010
+	lda #%00000000
 	sta oam + 58
 
-	lda #15
+	lda #17
 	sta oam + 59
 
 	; set the 4 bytes for the third life sprite
 	lda #10
 	sta oam + 60
 
-	lda #$02
+	lda #$0F
 	sta oam + 61
 
-	lda #%00001010
+	lda #%00000000
 	sta oam + 62
 
-	lda #20
+	lda #24
 	sta oam + 63
+
+
+
+	; score
+
+	; second 0
+	lda #10
+	sta oam + 244
+
+	lda #$30
+	sta oam + 245
+
+	lda #%00001010
+	sta oam + 246
+
+	lda #240
+	sta oam + 247
+
+	; first 0
+	lda #10
+	sta oam + 248
+
+	lda #$30
+	sta oam + 249
+
+	lda #%00001010
+	sta oam + 250
+
+	lda #235
+	sta oam + 251
+
+	; first digit 
+	lda #10
+	sta oam + 252
+
+	lda #$30
+	sta oam + 253
+
+	lda #%00001010
+	sta oam + 254
+
+	lda #230
+	sta oam + 255
 
 	rts
 .endproc
 
 
 .segment "CODE"
-.proc update_hud
+.proc update_lives
 
 	lda lives ; load the number of lives remaining
 	cmp #2 ; if 2 lives remaining remove one from the hud
@@ -1093,18 +1141,94 @@ setup_hud:
 	jmp exit
 
 two_lives:
-	lda #$FF
-	sta oam + 60
+	lda #%00001010
+	sta oam + 62
 	jmp exit
 
 one_life:
-	lda #$FF
-	sta oam + 56
+	lda #%00001010
+	sta oam + 58
 	jmp exit
 
 exit:
 	rts
 .endproc
+
+
+.segment "CODE"
+.proc update_score
+
+	lda score
+	cmp #1
+	beq score_1
+	cmp #2
+	beq score_2
+	cmp #3
+	beq score_3
+	cmp #4
+	beq score_4
+	cmp #5
+	beq score_5
+	cmp #6
+	beq score_6
+	cmp #7
+	beq score_7
+	cmp #8
+	beq score_8
+	cmp #9
+	beq score_9
+	jmp exit
+
+score_1:
+	lda #$31
+	sta oam + 253
+	jmp exit
+
+score_2:
+	lda #$32
+	sta oam + 253
+	jmp exit
+
+score_3:
+	lda #$33
+	sta oam + 253
+	jmp exit
+
+score_4:
+	lda #$34
+	sta oam + 253
+	jmp exit
+
+score_5:
+	lda #$35
+	sta oam + 253
+	jmp exit
+
+score_6:
+	lda #$36
+	sta oam + 253
+	jmp exit
+
+score_7:
+	lda #$37
+	sta oam + 253
+	jmp exit
+
+score_8:
+	lda #$38
+	sta oam + 253
+	jmp exit
+
+score_9:
+	lda #$39
+	sta oam + 253
+	jmp exit
+
+exit:
+	rts
+
+.endproc
+
 
 ;*****************************************************************
 ; murt title screen things
