@@ -249,6 +249,15 @@ titleloop: ; initialisation
 	and #PAD_A|PAD_B|PAD_START|PAD_SELECT
 	beq titleloop ; if no button pressed, loop back and check again
 
+ 	ldx #$00
+
+restore_palette: ; restore to default palette because i jumbled it around in the title screen
+    lda default_palette,x
+    sta palette,x
+    inx
+    cpx #32
+    bne restore_palette
+
 	lda #255
 	ldx #0
 	clear_sp:  ; clear sprites (namely the title screen tiles) from OAM, shit gets weird otherwise
@@ -1273,19 +1282,29 @@ titlescreen:
 	; took a lot of evil fucking around and looking on the internet but basically reads in a predefined string with attached tile values from titleletters.ss
 	; BOAT GOES HERE
 
-	lda $2002		; Read PPU status to reset high-low latch
-	ldx #$3F		; Load high byte of $3F00 into $2006
-	stx $2006
-	ldx #$00		; Load low byte of $3F00 into $2006
-	stx $2006
+	lda $2002       ; Reset PPU address latch
 
-; loop to load sprites onto screen
-	ldx #$00 ; counter
+    lda #$3F
+    sta $2006       ; High byte
+    lda #$10
+    sta $2006       ; Low byte: sprite palette 0
+
+    ldx #$00
+
+palette_loop:
+    lda initial_palette,x
+    sta palette+16,x
+    inx
+    cpx #$04
+    bne palette_loop
+
+	ldx #$00
+
 spriteload:
 	lda hello,x		; Loads one of four values into $0200,x:
 	sta $0200,x 		; x-value, tile #, flip options, y-value
 	inx
-	cpx #$38	; Loop 56 times 
+	cpx #$3C	; Loop 60 times 
 	bne spriteload
 
 	lda #%10010000		; Enable NMI on vblank, and use
@@ -1293,14 +1312,6 @@ spriteload:
 
 	lda #%00011110		; Turn on sprites, background,
 	sta $2001		; and clipping for both
-
-
-loop:
-	lda (paddr),y
-	sta PPU_VRAM_IO
-	iny
-	cpy #8
-	bne loop
 
 
 	jsr ppu_update ; Wait until the screen has been drawn
@@ -1326,28 +1337,42 @@ gameover:
 
 gamewin:
 	
-	;T
-	lda #200
-	sta oam+152
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$52
-	stx oam+153
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+154
-	; set the X position (byte 3) 
-	lda #134
-	sta oam+155
+	lda $2002       ; Reset PPU address latch
+
+    lda #$3F
+    sta $2006       ; High byte
+    lda #$10
+    sta $2006       ; Low byte: sprite palette 0
+
+    ldx #$00
+
+palette_loop_win:
+    lda initial_palette,x
+    sta palette+16,x
+    inx
+    cpx #$04
+    bne palette_loop_win
+
+	ldx #$00
+
+spriteload_win:
+	lda gamewintext,x		; Loads one of four values into $0200,x:
+	sta $0200,x 		; x-value, tile #, flip options, y-value
+	inx
+	cpx #$44	; Loop 68 times 
+	bne spriteload_win
+
+	lda #%10010000		; Enable NMI on vblank, and use
+	sta $2000		; $1000 as background tile address
+
+	lda #%00011110		; Turn on sprites, background,
+	sta $2001		; and clipping for both
+
 
 	jsr ppu_update ; Wait until the screen has been drawn
 	rts
 
 .endproc
-
-
-.segment "ZEROPAGE"
-
-paddr: .res 2 ; 16-bit address pointer
 
 ;*****************************************************************
 ; Our default palette table has 16 entries for tiles and 16 entries for sprites

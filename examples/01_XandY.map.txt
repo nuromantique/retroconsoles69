@@ -1,20 +1,20 @@
 Modules list:
 -------------
 01_XandY.o:
-    CODE              Offs=000000  Size=0007F8  Align=00001  Fill=0000
+    CODE              Offs=000000  Size=00086D  Align=00001  Fill=0000
     RODATA            Offs=000000  Size=000020  Align=00001  Fill=0000
     BSS               Offs=000000  Size=000020  Align=00001  Fill=0000
-    ZEROPAGE          Offs=000000  Size=00001A  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=000018  Align=00001  Fill=0000
     HEADER            Offs=000000  Size=000010  Align=00001  Fill=0000
     TILES             Offs=000000  Size=002000  Align=00001  Fill=0000
     VECTORS           Offs=000000  Size=000006  Align=00001  Fill=0000
     OAM               Offs=000000  Size=000100  Align=00001  Fill=0000
 macros.o:
 neslib.o:
-    CODE              Offs=0007F8  Size=0000A6  Align=00001  Fill=0000
-    ZEROPAGE          Offs=00001A  Size=00000F  Align=00001  Fill=0000
+    CODE              Offs=00086D  Size=0000A6  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000018  Size=00000F  Align=00001  Fill=0000
 titleletters.o:
-    CODE              Offs=00089E  Size=00003C  Align=00001  Fill=0000
+    CODE              Offs=000913  Size=000084  Align=00001  Fill=0000
 
 
 Segment list:
@@ -23,11 +23,11 @@ Name                   Start     End    Size  Align
 ----------------------------------------------------
 HEADER                000000  00000F  000010  00001
 TILES                 000000  001FFF  002000  00001
-ZEROPAGE              000000  000028  000029  00001
+ZEROPAGE              000000  000026  000027  00001
 OAM                   000200  0002FF  000100  00001
 BSS                   000300  00031F  000020  00001
-CODE                  008000  0088D9  0008DA  00001
-RODATA                0088DA  0088F9  000020  00001
+CODE                  008000  008996  000997  00001
+RODATA                008997  0089B6  000020  00001
 VECTORS               00FFFA  00FFFF  000006  00001
 
 
