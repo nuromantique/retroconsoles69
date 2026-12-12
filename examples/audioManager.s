@@ -5,7 +5,7 @@
 .import famistudio_sfx_init
 .import famistudio_sfx_play
 
-.include "Shanty.s"
+.include "Shanty_v2.s"
 
 .export audio_init
 .proc audio_init
