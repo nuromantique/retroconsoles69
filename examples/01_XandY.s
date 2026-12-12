@@ -1404,13 +1404,6 @@ gameover:
 	rts
 
 gamewin:
-	
-	lda $2002       ; Reset PPU address latch
-
-    lda #$3F
-    sta $2006       ; High byte
-    lda #$10
-    sta $2006       ; Low byte: sprite palette 0
 
     ldx #$00
 
@@ -1424,6 +1417,7 @@ palette_loop_win:
 	ldx #$00
 
 spriteload_win:
+
 	lda gamewintext,x		; Loads one of four values into $0200,x:
 	sta $0200,x 		; x-value, tile #, flip options, y-value
 	inx
