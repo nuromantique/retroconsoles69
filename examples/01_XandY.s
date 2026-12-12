@@ -479,6 +479,7 @@ player_enemy_collision:
 
 	; decrease lives if the player has collided
 	dec lives
+	dec score
 	lda #1
 	sta player_dead
 
@@ -517,7 +518,7 @@ exit:
 .segment "CODE"
 .proc spawn_boss
 
-	lda #5
+	lda #7
 	sta boss_lives
 
 ;load left side
@@ -703,6 +704,7 @@ player_enemy_collision:
 	cmp oam+3 ; is the enemies X plus it's width smaller than the player's X position
 	bcc enemy_collision
 
+	dec score
 	dec lives
 	lda #1
 	sta player_dead
@@ -1179,20 +1181,36 @@ exit:
 	lda score
 	cmp #1
 	beq score_1
+
+	lda score
 	cmp #2
 	beq score_2
+
+	lda score
 	cmp #3
 	beq score_3
+
+	lda score
 	cmp #4
 	beq score_4
+
+	lda score
 	cmp #5
 	beq score_5
+
+	lda score
 	cmp #6
 	beq score_6
+
+	lda score
 	cmp #7
 	beq score_7
+
+	lda score
 	cmp #8
 	beq score_8
+
+	lda score
 	cmp #9
 	beq score_9
 	jmp exit
