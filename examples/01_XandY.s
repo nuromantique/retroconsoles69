@@ -432,25 +432,25 @@ win:
 	sta cw1
 
 	cpx #0
-	beq box1
+	;beq box1
 	jmp box2
 
 box1:
 		ldy #236
-		lda $68
+		lda $67
 		cmp #0 ; check the direction of the enemy and move it left or right
 		beq move_left
 		lda #1
-		sta $68
+		sta $67
 		jmp move_right
 
 box2:
 		ldy #240
-		lda $67
+		lda $68
 		cmp #0
 		beq move_left
 		lda #1
-		sta $67
+		sta $68
 		jmp move_right
 
 max_boxes:
@@ -468,7 +468,6 @@ move_left:
 		bne :+
 			lda #1
 			sta $68
-			jmp move_right
 		:
 		jmp player_enemy_collision
 		jmp exit
@@ -480,15 +479,23 @@ move_right:
 		adc #6 ; allow with width of ship
 		cmp #220
 		bne :+
-			lda #0
-			sta $68
-			jmp move_left
+			cpx #0
+			bne box2_change
+				lda #0
+				sta $67
+			jmp :+
+			box2_change:
+				lda #0
+				sta $68
 		:
 		lda oam + 3,y	 ; get current X of ship
 		clc
 		adc #1
 		sta oam + 3,y
+		cpx #0
+		
 		jmp player_enemy_collision
+		
 		jmp exit
 
 player_enemy_collision:
