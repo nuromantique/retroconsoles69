@@ -1,7 +1,11 @@
 Modules list:
 -------------
 01_XandY.o:
+<<<<<<< HEAD
     CODE              Offs=000000  Size=0008CC  Align=00001  Fill=0000
+=======
+    CODE              Offs=000000  Size=0008FF  Align=00001  Fill=0000
+>>>>>>> 0c17f33b7d3db3b7e6c4ee9b64b12e08c8e460ec
     RODATA            Offs=000000  Size=000020  Align=00001  Fill=0000
     BSS               Offs=000000  Size=000020  Align=00001  Fill=0000
     ZEROPAGE          Offs=000000  Size=000018  Align=00001  Fill=0000
@@ -11,6 +15,7 @@ Modules list:
     OAM               Offs=000000  Size=000100  Align=00001  Fill=0000
 macros.o:
 neslib.o:
+<<<<<<< HEAD
     CODE              Offs=0008CC  Size=0000A6  Align=00001  Fill=0000
     ZEROPAGE          Offs=000018  Size=00000F  Align=00001  Fill=0000
 famistudio_ca65.o:
@@ -19,6 +24,16 @@ famistudio_ca65.o:
     ZEROPAGE          Offs=000027  Size=000008  Align=00001  Fill=0000
 audioManager.o:
     CODE              Offs=00121A  Size=000301  Align=00001  Fill=0000
+=======
+    CODE              Offs=0008FF  Size=0000A6  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000018  Size=00000F  Align=00001  Fill=0000
+famistudio_ca65.o:
+    CODE              Offs=0009A5  Size=0008A8  Align=00001  Fill=0000
+    BSS               Offs=000020  Size=000091  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000027  Size=000008  Align=00001  Fill=0000
+audioManager.o:
+    CODE              Offs=00124D  Size=000301  Align=00001  Fill=0000
+>>>>>>> 0c17f33b7d3db3b7e6c4ee9b64b12e08c8e460ec
 
 
 Segment list:
@@ -30,24 +45,41 @@ TILES                 000000  001FFF  002000  00001
 ZEROPAGE              000000  00002E  00002F  00001
 OAM                   000200  0002FF  000100  00001
 BSS                   000300  0003B0  0000B1  00001
+<<<<<<< HEAD
 CODE                  008000  00951A  00151B  00001
 RODATA                00951B  00953A  000020  00001
+=======
+CODE                  008000  00954D  00154E  00001
+RODATA                00954E  00956D  000020  00001
+>>>>>>> 0c17f33b7d3db3b7e6c4ee9b64b12e08c8e460ec
 VECTORS               00FFFA  00FFFF  000006  00001
 
 
 Exports list by name:
 ---------------------
+<<<<<<< HEAD
 audio_game_screen         009512 RLA    audio_init                009508 RLA    
 famistudio_init           008972 RLA    famistudio_music_play     008A35 RLA    
 famistudio_music_stop     0089CA RLA    famistudio_update         008B02 RLA    
+=======
+audio_game_screen         009545 RLA    audio_init                00953B RLA    
+famistudio_init           0089A5 RLA    famistudio_music_play     008A68 RLA    
+famistudio_music_stop     0089FD RLA    famistudio_update         008B35 RLA    
+>>>>>>> 0c17f33b7d3db3b7e6c4ee9b64b12e08c8e460ec
 
 
 
 Exports list by value:
 ----------------------
+<<<<<<< HEAD
 famistudio_init           008972 RLA    famistudio_music_stop     0089CA RLA    
 famistudio_music_play     008A35 RLA    famistudio_update         008B02 RLA    
 audio_init                009508 RLA    audio_game_screen         009512 RLA    
+=======
+famistudio_init           0089A5 RLA    famistudio_music_stop     0089FD RLA    
+famistudio_music_play     008A68 RLA    famistudio_update         008B35 RLA    
+audio_init                00953B RLA    audio_game_screen         009545 RLA    
+>>>>>>> 0c17f33b7d3db3b7e6c4ee9b64b12e08c8e460ec
 
 
 
