@@ -1,16 +1,21 @@
 Modules list:
 -------------
 01_XandY.o:
+<<<<<<< HEAD
     CODE              Offs=000000  Size=000950  Align=00001  Fill=0000
+=======
+    CODE              Offs=000000  Size=00086D  Align=00001  Fill=0000
+>>>>>>> 2ab9b0dae26d84e29c29c91b85888d3c8c690a99
     RODATA            Offs=000000  Size=000020  Align=00001  Fill=0000
     BSS               Offs=000000  Size=000020  Align=00001  Fill=0000
-    ZEROPAGE          Offs=000000  Size=00001A  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=000018  Align=00001  Fill=0000
     HEADER            Offs=000000  Size=000010  Align=00001  Fill=0000
     TILES             Offs=000000  Size=002000  Align=00001  Fill=0000
     VECTORS           Offs=000000  Size=000006  Align=00001  Fill=0000
     OAM               Offs=000000  Size=000100  Align=00001  Fill=0000
 macros.o:
 neslib.o:
+<<<<<<< HEAD
     CODE              Offs=000950  Size=0000A6  Align=00001  Fill=0000
     ZEROPAGE          Offs=00001A  Size=00000F  Align=00001  Fill=0000
 famistudio_ca65.o:
@@ -19,6 +24,12 @@ famistudio_ca65.o:
     ZEROPAGE          Offs=000029  Size=000008  Align=00001  Fill=0000
 audioManager.o:
     CODE              Offs=00129E  Size=0002EC  Align=00001  Fill=0000
+=======
+    CODE              Offs=00086D  Size=0000A6  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000018  Size=00000F  Align=00001  Fill=0000
+titleletters.o:
+    CODE              Offs=000913  Size=000084  Align=00001  Fill=0000
+>>>>>>> 2ab9b0dae26d84e29c29c91b85888d3c8c690a99
 
 
 Segment list:
@@ -27,11 +38,19 @@ Name                   Start     End    Size  Align
 ----------------------------------------------------
 HEADER                000000  00000F  000010  00001
 TILES                 000000  001FFF  002000  00001
+<<<<<<< HEAD
 ZEROPAGE              000000  000030  000031  00001
 OAM                   000200  0002FF  000100  00001
 BSS                   000300  0003B0  0000B1  00001
 CODE                  008000  009589  00158A  00001
 RODATA                00958A  0095A9  000020  00001
+=======
+ZEROPAGE              000000  000026  000027  00001
+OAM                   000200  0002FF  000100  00001
+BSS                   000300  00031F  000020  00001
+CODE                  008000  008996  000997  00001
+RODATA                008997  0089B6  000020  00001
+>>>>>>> 2ab9b0dae26d84e29c29c91b85888d3c8c690a99
 VECTORS               00FFFA  00FFFF  000006  00001
 
 

@@ -1,100 +1,55 @@
 ; letters for title and win/loss screens
-; Each byte is one colour.
+
+; same as OAM stuff - could maybe put other sprites in here for cleanup if time permits??
+; byte 0 - Y 
+; byte 1 - tile
+; byte 2 - attributes
+; byte 3 - X
+; position coordinates are recorded in hexadecimal
+
 initial_palette:
 	.byte $1F,$21,$33,$30
 
-hello:
-	.byte $6c, $00, $00, $3d ; H
-	.byte $6c, $01, $00, $46 ; E
-	.byte $6c, $02, $00, $4f ; L
-	.byte $6c, $02, $00, $58 ; L
-	.byte $6c, $03, $00, $61 ; O
+hello: ; title screen text
+	.byte $32, $42, $00, $6D  ; B
+	.byte $32, $51, $00, $77  ; O
+	.byte $32, $41, $00, $81 ; A
+	.byte $32, $54, $00, $8B ; T
 
-	.byte $75, $04, $00, $3d ; W
-	.byte $75, $03, $00, $46 ; O
-	.byte $75, $05, $00, $4f ; R
-	.byte $75, $02, $00, $58 ; L
-	.byte $75, $06, $00, $62 ; D
-	.byte $75, $07, $00, $6b ; !
+	.byte $62, $0F, $00, $7A ; little boat
 
-chr_rom_start:
+	.byte $92, $70, $00, $69 ; P
+	.byte $92, $72, $00, $73 ; R
+	.byte $92, $45, $00, $7D ; E
+	.byte $92, $73, $00, $87 ; S
+	.byte $92, $73, $00, $91 ; S
 
-	.byte %11000011	; H (00)
-	.byte %11000011
-	.byte %11000011
-	.byte %11111111
-	.byte %11111111
-	.byte %11000011
-	.byte %11000011
-	.byte %11000011
-	.byte $00, $00, $00, $00, $00, $00, $00, $00
+	.byte $9C, $53, $00, $69 ; S
+	.byte $9C, $54, $00, $73 ; T
+	.byte $9C, $41, $00, $7D ; A
+	.byte $9C, $52, $00, $87 ; R
+	.byte $9C, $54, $00, $91 ; T
 
-	.byte %11111111	; E (01)
-	.byte %11111111
-	.byte %11000000
-	.byte %11111100
-	.byte %11111100
-	.byte %11000000
-	.byte %11111111
-	.byte %11111111
-	.byte $00, $00, $00, $00, $00, $00, $00, $00
+gamewintext: ; win screen text
+	.byte $32, $79, $00, $5F ; Y
+	.byte $32, $4F, $00, $69 ; O
+	.byte $32, $55, $00, $73 ; U
 
-	.byte %11000000	; L (02)
-	.byte %11000000
-	.byte %11000000
-	.byte %11000000
-	.byte %11000000
-	.byte %11000000
-	.byte %11111111
-	.byte %11111111
-	.byte $00, $00, $00, $00, $00, $00, $00, $00
+	.byte $32, $77, $00, $80 ; W
+	.byte $32, $49, $00, $8A ; I
+	.byte $32, $6E, $00, $92 ; N
+	.byte $32, $21, $00, $9C ; !
 
-	.byte %01111110	; O (03)
-	.byte %11100111
-	.byte %11000011
-	.byte %11000011
-	.byte %11000011
-	.byte %11000011
-	.byte %11100111
-	.byte %01111110
-	.byte $00, $00, $00, $00, $00, $00, $00, $00
+	.byte $92, $70, $00, $69 ; P
+	.byte $92, $72, $00, $73 ; R
+	.byte $92, $45, $00, $7D ; E
+	.byte $92, $73, $00, $87 ; S
+	.byte $92, $73, $00, $91 ; S
 
-	.byte %11000011	; W (04)
-	.byte %11000011
-	.byte %11000011
-	.byte %11000011
-	.byte %11011011
-	.byte %11011011
-	.byte %11100111
-	.byte %01000010
-	.byte $00, $00, $00, $00, $00, $00, $00, $00
+	.byte $9C, $53, $00, $69 ; S
+	.byte $9C, $54, $00, $73 ; T
+	.byte $9C, $41, $00, $7D ; A
+	.byte $9C, $52, $00, $87 ; R
+	.byte $9C, $54, $00, $91 ; T
 
-	.byte %01111110	; R (05)
-	.byte %11100111
-	.byte %11000011
-	.byte %11000011
-	.byte %11111100
-	.byte %11001100
-	.byte %11000110
-	.byte %11000011
-	.byte $00, $00, $00, $00, $00, $00, $00, $00
 
-	.byte %11110000	; D (06)
-	.byte %11001110
-	.byte %11000010
-	.byte %11000011
-	.byte %11000011
-	.byte %11000010
-	.byte %11001110
-	.byte %11110000
-	.byte $00, $00, $00, $00, $00, $00, $00, $00
-
-	.byte %00011000	; ! (07)
-	.byte %00011000
-	.byte %00011000
-	.byte %00011000
-	.byte %00011000
-	.byte %00000000
-	.byte %00011000
-	.byte %00011000
-	.byte $00, $00, $00, $00, $00, $00, $00, $00

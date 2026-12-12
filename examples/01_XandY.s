@@ -257,6 +257,26 @@ titleloop: ; initialisation
 
 	beq titleloop ; if no button pressed, loop back and check again
 
+ 	ldx #$00
+
+restore_palette: ; restore to default palette because i jumbled it around in the title screen
+    lda default_palette,x
+    sta palette,x
+    inx
+    cpx #32
+    bne restore_palette
+
+	lda #255
+	ldx #0
+	clear_sp:  ; clear sprites (namely the title screen tiles) from OAM, shit gets weird otherwise
+		sta oam,x
+		inx
+		inx
+		inx
+		inx
+		bne clear_sp
+
+
 	; set the number of lives and player dead flag
 	lda #3
 	sta lives
@@ -314,6 +334,7 @@ mainloop:
 	; update the game logic
 	jsr player_actions
 	jsr move_player_bullet
+	jsr boss_shoot
 	
 	; check if the player is dead or the boss is dead and reset the game if so
 	lda lives
@@ -327,7 +348,7 @@ mainloop:
 	; update the enemy and boss logic and hud
 	jsr move_enemy
 	jsr move_boss
-	jsr boss_shoot
+	
 	jsr move_boss_bullet
 	jsr boss_bullet_collision
 	jsr update_lives
@@ -703,6 +724,7 @@ enemy_collision:
 		lda #$FF
 		sta oam + 44 ; hide bullet
 		dec boss_lives
+		inc score
 
 		lda boss_lives
 		cmp #0
@@ -1043,10 +1065,10 @@ setup_hud:
 	lda #10
 	sta oam + 52
 
-	lda #$02
+	lda #$0F
 	sta oam + 53
 
-	lda #%00001010
+	lda #%00000000
 	sta oam + 54
 
 	lda #10
@@ -1056,26 +1078,26 @@ setup_hud:
 	lda #10
 	sta oam + 56
 
-	lda #$02
+	lda #$0F
 	sta oam + 57
 
-	lda #%00001010
+	lda #%00000000
 	sta oam + 58
 
-	lda #15
+	lda #17
 	sta oam + 59
 
 	; set the 4 bytes for the third life sprite
 	lda #10
 	sta oam + 60
 
-	lda #$02
+	lda #$0F
 	sta oam + 61
 
-	lda #%00001010
+	lda #%00000000
 	sta oam + 62
 
-	lda #20
+	lda #24
 	sta oam + 63
 
 
@@ -1137,13 +1159,13 @@ setup_hud:
 	jmp exit
 
 two_lives:
-	lda #$FF
-	sta oam + 60
+	lda #%00001010
+	sta oam + 62
 	jmp exit
 
 one_life:
-	lda #$FF
-	sta oam + 56
+	lda #%00001010
+	sta oam + 58
 	jmp exit
 
 exit:
@@ -1176,47 +1198,47 @@ exit:
 	jmp exit
 
 score_1:
-	lda #$01
+	lda #$31
 	sta oam + 253
 	jmp exit
 
 score_2:
-	lda #$02
+	lda #$32
 	sta oam + 253
 	jmp exit
 
 score_3:
-	lda #$03
+	lda #$33
 	sta oam + 253
 	jmp exit
 
 score_4:
-	lda #$04
+	lda #$34
 	sta oam + 253
 	jmp exit
 
 score_5:
-	lda #$05
+	lda #$35
 	sta oam + 253
 	jmp exit
 
 score_6:
-	lda #$06
+	lda #$36
 	sta oam + 253
 	jmp exit
 
 score_7:
-	lda #$07
+	lda #$37
 	sta oam + 253
 	jmp exit
 
 score_8:
-	lda #$08
+	lda #$38
 	sta oam + 253
 	jmp exit
 
 score_9:
-	lda #$09
+	lda #$39
 	sta oam + 253
 	jmp exit
 
@@ -1240,7 +1262,6 @@ exit:
 	; I know what you're thinking, viewer. You're thinking "Morten, this is ridiculous. Surely there is a quicker and easier way to do this." And viewer,
 	; While that may be true,
 	; I don't care
-
 	; check three reserved bytes: if the first is 1, then show title, if the second is 1, then show gameover, if the third is 1, then show win
 
 	lda should_title
@@ -1265,199 +1286,42 @@ done:
 	rts
 
 	; ------------------------------------------------------------- TITLE SCREEN
-
-	; BOAT
 titlescreen:
-	; B
-	; Y position
-	lda #30
-	sta oam+92
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$42
-	stx oam+93
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+94
-	; set the X position (byte 3) 
-	lda #108
-	sta oam+95
 
-	; O
-	; Y position
-	lda #30
-	sta oam+96
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$51
-	stx oam+97
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+98
-	; set the X position (byte 3) 
-	lda #118
-	sta oam+99
+	; took a lot of evil fucking around and looking on the internet but basically reads in a predefined string with attached tile values from titleletters.ss
+	; BOAT GOES HERE
 
-	; A
-	; Y position
-	lda #30
-	sta oam+100
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$41
-	stx oam+101
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+102
-	; set the X position (byte 3) 
-	lda #130
-	sta oam+103
+	lda $2002       ; Reset PPU address latch
 
-	; T
-	; Y position
-	lda #30
-	sta oam+252
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$54
-	stx oam+253
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+254
-	; set the X position (byte 3) 
-	lda #140
-	sta oam+255
+    lda #$3F
+    sta $2006       ; High byte
+    lda #$10
+    sta $2006       ; Low byte: sprite palette 0
 
-	; PRESS 
+    ldx #$00
 
-	;P
-	lda #200
-	sta oam+108
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$70
-	stx oam+109
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+110
-	; set the X position (byte 3) 
-	lda #50
-	sta oam+111
+palette_loop:
+    lda initial_palette,x
+    sta palette+16,x
+    inx
+    cpx #$04
+    bne palette_loop
 
-	;R
-	lda #200
-	sta oam+112
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$52
-	stx oam+113
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+114
-	; set the X position (byte 3) 
-	lda #58
-	sta oam+115
+	ldx #$00
 
-	;E
-	lda #200
-	sta oam+116
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$45
-	stx oam+117
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+118
-	; set the X position (byte 3) 
-	lda #66
-	sta oam+119
+spriteload:
+	lda hello,x		; Loads one of four values into $0200,x:
+	sta $0200,x 		; x-value, tile #, flip options, y-value
+	inx
+	cpx #$3C	; Loop 60 times 
+	bne spriteload
 
-	;S
-	lda #200
-	sta oam+120
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$53
-	stx oam+121
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+122
-	; set the X position (byte 3) 
-	lda #74
-	sta oam+123
+	lda #%10010000		; Enable NMI on vblank, and use
+	sta $2000		; $1000 as background tile address
 
-	;S
-	lda #200
-	sta oam+124
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$53
-	stx oam+125
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+126
-	; set the X position (byte 3) 
-	lda #82
-	sta oam+127
+	lda #%00011110		; Turn on sprites, background,
+	sta $2001		; and clipping for both
 
-
-	; START
-
-	;S
-	lda #200
-	sta oam+128
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$53
-	stx oam+129	
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+130
-	; set the X position (byte 3) 
-	lda #102
-	sta oam+131
-
-	;T
-	lda #200
-	sta oam+132
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$54
-	stx oam+133
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+134
-	; set the X position (byte 3) 
-	lda #110
-	sta oam+135
-
-	;A
-	lda #200
-	sta oam+136
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$41
-	stx oam+137	
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+138
-	; set the X position (byte 3) 
-	lda #118
-	sta oam+139
-
-	;R
-	lda #200
-	sta oam+140
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$52
-	stx oam+141
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+142
-	; set the X position (byte 3) 
-	lda #126
-	sta oam+143
-
-	;T
-	lda #200
-	sta oam+144
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$54
-	stx oam+145
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+146
-	; set the X position (byte 3) 
-	lda #134
-	sta oam+147
 
 	jsr ppu_update ; Wait until the screen has been drawn
 	rts
@@ -1482,28 +1346,42 @@ gameover:
 
 gamewin:
 	
-	;T
-	lda #200
-	sta oam+152
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$52
-	stx oam+153
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+154
-	; set the X position (byte 3) 
-	lda #134
-	sta oam+155
+	lda $2002       ; Reset PPU address latch
+
+    lda #$3F
+    sta $2006       ; High byte
+    lda #$10
+    sta $2006       ; Low byte: sprite palette 0
+
+    ldx #$00
+
+palette_loop_win:
+    lda initial_palette,x
+    sta palette+16,x
+    inx
+    cpx #$04
+    bne palette_loop_win
+
+	ldx #$00
+
+spriteload_win:
+	lda gamewintext,x		; Loads one of four values into $0200,x:
+	sta $0200,x 		; x-value, tile #, flip options, y-value
+	inx
+	cpx #$44	; Loop 68 times 
+	bne spriteload_win
+
+	lda #%10010000		; Enable NMI on vblank, and use
+	sta $2000		; $1000 as background tile address
+
+	lda #%00011110		; Turn on sprites, background,
+	sta $2001		; and clipping for both
+
 
 	jsr ppu_update ; Wait until the screen has been drawn
 	rts
 
 .endproc
-
-
-.segment "ZEROPAGE"
-
-paddr: .res 2 ; 16-bit address pointer
 
 ;*****************************************************************
 ; Our default palette table has 16 entries for tiles and 16 entries for sprites
