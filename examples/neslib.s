@@ -209,10 +209,6 @@ exit:
 	rts
 .endproc
 
-
-
-
-
 .segment "ZEROPAGE"
 
 cx1:	.res 1 ; object 1 X position

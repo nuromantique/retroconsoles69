@@ -1,9 +1,6 @@
-; Programming Games for NES - Megablast
+; retro console programming 2026 - NESBoats MW RF GC 
 
-;*****************************************************************
 ; Define NES cartridge Header
-;*****************************************************************
-
 .segment "HEADER"
 INES_MAPPER = 0 ; 0 = NROM
 INES_MIRROR = 0 ; 0 = horizontal mirroring, 1 = vertical mirroring
@@ -16,25 +13,19 @@ INES_SRAM   = 0 ; 1 = battery backed SRAM at $6000-7FFF
 .byte (INES_MAPPER & %11110000)
 .byte $0, $0, $0, $0, $0, $0, $0, $0 ; padding
 
-;*****************************************************************
 ; Import both the background and sprite character sets
-;*****************************************************************
 
 .segment "TILES"
 .incbin "NESBoats.chr"
 
-;*****************************************************************
 ; Define NES interrupt vectors
-;*****************************************************************
 
 .segment "VECTORS"
 .word nmi
 .word reset
 .word irq
 
-;*****************************************************************
-; 6502 Zero Page Memory (256 bytes)
-;*****************************************************************
+; Zero Page Memory (256 bytes)
 
 .segment "ZEROPAGE"
 
@@ -51,16 +42,12 @@ should_title: .res 1
 should_gameover: .res 1
 should_win: .res 1
 
-;*****************************************************************
-; Sprite OAM Data area - copied to VRAM in NMI routine
-;*****************************************************************
+; OAM - copied to VRAM in NMI routine
 
 .segment "OAM"
 oam: .res 256	; sprite OAM data
 
-;*****************************************************************
-; Include NES Function Library
-;*****************************************************************
+; include files
 
 .include "neslib.s"
 .include "titleletters.s"
@@ -69,17 +56,13 @@ oam: .res 256	; sprite OAM data
 .import audio_init
 .import audio_game_screen
 
-
-;*****************************************************************
 ; Remainder of normal RAM area
-;*****************************************************************
 
 .segment "BSS"
 palette: .res 32 ; current palette buffer
 
-;*****************************************************************
-; Main application entry point for starup/reset
-;*****************************************************************
+
+; ----------- MAIN -----------------
 
 .segment "CODE"
 
@@ -148,9 +131,7 @@ wait_vblank2:
 	jmp main
 .endproc
 
-;*****************************************************************
 ; NMI Routine - called every vBlank
-;*****************************************************************
 
 .segment "CODE"
 .proc nmi
@@ -202,17 +183,15 @@ wait_vblank2:
 	rti
 .endproc
 
-;*****************************************************************
 ; IRQ Clock Interrupt Routine
-;*****************************************************************
 
 .segment "CODE"
 irq:
 	rti
 
-;*****************************************************************
-; Main application logic section includes the game loop
-;*****************************************************************
+
+    ; ----------------------- GAMELOOP -----------------------
+
  .segment "CODE"
  .proc main
  	; main application - rendering is currently off
@@ -244,8 +223,6 @@ resetgame:
    	sta ppu_ctl1
 
 	jsr display_title_screen ; draw the title scre
-
-	; set our game settings
 	
 	jsr ppu_update
 
@@ -253,7 +230,7 @@ resetgame:
 titleloop: ; initialisation
 	jsr gamepad_poll
 	lda gamepad
-	and #PAD_A|PAD_B|PAD_START|PAD_SELECT
+	and #PAD_A|PAD_B|PAD_START|PAD_SELECT 
 
 	beq titleloop ; if no button pressed, loop back and check again
 
@@ -334,7 +311,7 @@ mainloop:
 	; time has changed update the lasttime value
 	sta lasttime
 
-	; update the game logic
+	; update the game
 	jsr player_actions
 	jsr move_player_bullet
 	jsr boss_shoot
@@ -398,7 +375,7 @@ win:
 	lda #%00001000
 	sta oam+238
 	
-	; set the X position (byte 3)  of all four parts of the player ship
+	; set the X position (byte 3)
 	lda #120
 	sta oam+239
 
@@ -413,7 +390,7 @@ win:
 	lda #%00001000
 	sta oam+242
 	
-	; set the X position (byte 3)  of all four parts of the player ship
+	; set the X position (byte 3)  
 	lda #200
 	sta oam+243
 .endproc
@@ -1095,10 +1072,7 @@ not_gamepad_a:
 	rts
 .endproc
 
-
-;*****************************************************************
-; HUD
-;*****************************************************************
+; -------------- HUD ----------------
 
 .segment "CODE"
 .proc hud
