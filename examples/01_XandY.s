@@ -317,6 +317,9 @@ restore_palette: ; restore to default palette because i jumbled it around in the
 	lda #0
 	sta $67
 
+	lda #0
+	sta $68
+
 	lda #VBLANK_NMI|BG_0000|OBJ_1000
    	sta ppu_ctl0
 	jsr ppu_update
@@ -385,19 +388,19 @@ win:
 .segment "CODE"
 .proc spawn_enemy
 	lda #100
-	sta oam+8
+	sta oam+236
 	
 	; set the index number (byte 1) of the sprite pattern
 	ldx #11
-	stx oam+9
+	stx oam+237
 	
 	; set the sprite attributes (byte 2)
 	lda #%00001000
-	sta oam+10
+	sta oam+238
 	
 	; set the X position (byte 3)  of all four parts of the player ship
 	lda #120
-	sta oam+11
+	sta oam+239
 
 	lda #150
 	sta oam+240
@@ -428,39 +431,63 @@ win:
 	lda #4
 	sta cw1
 
-	; check the direction of the enemy and move it left or right
-	lda $67
-	cmp #0 ; 0 is left, 1 is right
-	beq move_left
-	jmp move_right
+	cpx #0
+	beq box1
+	jmp box2
+
+box1:
+		ldy #236
+		lda $68
+		cmp #0 ; check the direction of the enemy and move it left or right
+		beq move_left
+		lda #1
+		sta $68
+		jmp move_right
+
+box2:
+		ldy #240
+		lda $67
+		cmp #0
+		beq move_left
+		lda #1
+		sta $67
+		jmp move_right
+
+max_boxes:
+		dex
+		jmp exit
 
 move_left:
 		; move the enemy left
-		lda #0
-		sta $67
-		lda oam + 11
+		lda oam + 3,y
 		sec
 		sbc #1
-		sta oam + 11
-		lda oam + 11
+		sta oam + 3,y
+		lda oam + 3,y
 		cmp #20
-		beq move_right
+		bne :+
+			lda #1
+			sta $68
+			jmp move_right
+		:
 		jmp player_enemy_collision
 		jmp exit
 
 move_right:
 		; move the enemy right
-		lda #1
-		sta $67
-		lda oam + 11
+		lda oam + 3,y
 		clc
 		adc #6 ; allow with width of ship
 		cmp #220
-		beq move_left
-		lda oam + 11 ; get current X of ship
+		bne :+
+			lda #0
+			sta $68
+			jmp move_left
+		:
+		lda oam + 3,y	 ; get current X of ship
 		clc
 		adc #1
-		sta oam + 11
+		sta oam + 3,y
 		jmp player_enemy_collision
 		jmp exit
 
@@ -471,10 +498,10 @@ player_enemy_collision:
 	lda oam ; get player Y
 	clc
 	adc #16 ; add on the enemies height
-	cmp oam + 8 ; is the enemy level with the player
+	cmp oam,y ; is the enemy level with the player
 	bcc enemy_collision
 
-	lda oam + 8 ; get enemy Y
+	lda oam,y ; get enemy Y
 	clc
 	adc #8 ; add on the enemies height
 	cmp oam ; is the enemy level with the player
@@ -483,10 +510,10 @@ player_enemy_collision:
 	lda oam+3 ; get the players X position	
 	clc
 	adc #8 ; add on the width of the player
-	cmp oam+11 ; is the enemies X larger than the player plus it's width?
+	cmp oam+3,y ; is the enemies X larger than the player plus it's width?
 	bcc enemy_collision
 
-	lda oam+11 ; get the enemy X position
+	lda oam+3,y ; get the enemy X position
 	clc
 	adc #8 ; add on it's width
 	cmp oam+3 ; is the enemies X plus it's width smaller than the player's X position
@@ -499,7 +526,7 @@ player_enemy_collision:
 	sta player_dead
 
 	lda #$FF
-	sta oam + 8 ; hide bullet
+	sta oam,y ; hide box
 
 enemy_collision:
 
@@ -520,6 +547,7 @@ enemy_collision:
 
 
 exit:
+	
 	rts
 	
 		
