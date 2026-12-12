@@ -1313,6 +1313,10 @@ exit:
 
 .segment "CODE"
 
+; displays one of three screens depending on gamestate
+; loads and displays tiles from tileletters.s 
+; switches palette too (which gets switched back in the main titleloop)
+
 .proc display_title_screen
 	jsr ppu_off ; Wait for the screen to be drawn and then turn off drawing
 
@@ -1350,16 +1354,9 @@ titlescreen:
 	; took a lot of evil fucking around and looking on the internet but basically reads in a predefined string with attached tile values from titleletters.ss
 	; BOAT GOES HERE
 
-	lda $2002       ; Reset PPU address latch
+    ldx #$00 ; counter
 
-    lda #$3F
-    sta $2006       ; High byte
-    lda #$10
-    sta $2006       ; Low byte: sprite palette 0
-
-    ldx #$00
-
-palette_loop:
+palette_loop: ; overwrite default with titlescreen palette
     lda initial_palette,x
     sta palette+16,x
     inx
@@ -1372,7 +1369,7 @@ spriteload:
 	lda hello,x		; Loads one of four values into $0200,x:
 	sta $0200,x 		; x-value, tile #, flip options, y-value
 	inx
-	cpx #$3C	; Loop 60 times 
+	cpx #$3C	; Loop 60 times (for all 4 bytes of all titlescreen tiles)
 	bne spriteload
 
 	lda #%10010000		; Enable NMI on vblank, and use
@@ -1387,18 +1384,31 @@ spriteload:
 
 gameover:
 
-	;T
-	lda #200
-	sta oam+148
-	; set the index number (byte 1) of the sprite pattern
-	ldx #$54
-	stx oam+149
-	; set the sprite attributes (byte 2)
-	lda #%00001010
-	sta oam+150
-	; set the X position (byte 3) 
-	lda #134
-	sta oam+151
+	ldx #$00
+
+palette_loop_lose:
+    lda initial_palette,x
+    sta palette+16,x
+    inx
+    cpx #$04
+    bne palette_loop_lose
+
+	ldx #$00
+
+spriteload_lose:
+
+	lda gamelosetext,x		; Loads one of four values into $0200,x:
+	sta $0200,x 		; x-value, tile #, flip options, y-value
+	inx
+	cpx #$44	; Loop 68 times 
+	bne spriteload_lose
+
+	lda #%10010000		; Enable NMI on vblank, and use
+	sta $2000		; $1000 as background tile address
+
+	lda #%00011110		; Turn on sprites, background,
+	sta $2001		; and clipping for both
+
 
 	jsr ppu_update ; Wait until the screen has been drawn
 	rts

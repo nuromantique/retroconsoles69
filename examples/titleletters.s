@@ -52,4 +52,28 @@ gamewintext: ; win screen text
 	.byte $9C, $52, $00, $87 ; R
 	.byte $9C, $54, $00, $91 ; T
 
+gamelosetext: ; lose screen text
+	.byte $32, $79, $00, $5F ; Y
+	.byte $32, $4F, $00, $69 ; O
+	.byte $32, $55, $00, $73 ; U
+	
+	.byte $32, $6C, $00, $80 ; L
+	.byte $32, $4F, $00, $8A ; O
+	.byte $32, $53, $00, $92 ; S
+	.byte $32, $45, $00, $9C ; E
+
+	.byte $92, $70, $00, $69 ; P
+	.byte $92, $72, $00, $73 ; R
+	.byte $92, $45, $00, $7D ; E
+	.byte $92, $73, $00, $87 ; S
+	.byte $92, $73, $00, $91 ; S
+
+	.byte $9C, $53, $00, $69 ; S
+	.byte $9C, $54, $00, $73 ; T
+	.byte $9C, $41, $00, $7D ; A
+	.byte $9C, $52, $00, $87 ; R
+	.byte $9C, $54, $00, $91 ; T
+
+
+
 
