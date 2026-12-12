@@ -1,7 +1,7 @@
 Modules list:
 -------------
 01_XandY.o:
-    CODE              Offs=000000  Size=00088A  Align=00001  Fill=0000
+    CODE              Offs=000000  Size=0008A4  Align=00001  Fill=0000
     RODATA            Offs=000000  Size=000020  Align=00001  Fill=0000
     BSS               Offs=000000  Size=000020  Align=00001  Fill=0000
     ZEROPAGE          Offs=000000  Size=000018  Align=00001  Fill=0000
@@ -11,14 +11,14 @@ Modules list:
     OAM               Offs=000000  Size=000100  Align=00001  Fill=0000
 macros.o:
 neslib.o:
-    CODE              Offs=00088A  Size=0000A6  Align=00001  Fill=0000
+    CODE              Offs=0008A4  Size=0000A6  Align=00001  Fill=0000
     ZEROPAGE          Offs=000018  Size=00000F  Align=00001  Fill=0000
 famistudio_ca65.o:
-    CODE              Offs=000930  Size=0008A8  Align=00001  Fill=0000
+    CODE              Offs=00094A  Size=0008A8  Align=00001  Fill=0000
     BSS               Offs=000020  Size=000091  Align=00001  Fill=0000
     ZEROPAGE          Offs=000027  Size=000008  Align=00001  Fill=0000
 audioManager.o:
-    CODE              Offs=0011D8  Size=000301  Align=00001  Fill=0000
+    CODE              Offs=0011F2  Size=000301  Align=00001  Fill=0000
 
 
 Segment list:
@@ -30,24 +30,24 @@ TILES                 000000  001FFF  002000  00001
 ZEROPAGE              000000  00002E  00002F  00001
 OAM                   000200  0002FF  000100  00001
 BSS                   000300  0003B0  0000B1  00001
-CODE                  008000  0094D8  0014D9  00001
-RODATA                0094D9  0094F8  000020  00001
+CODE                  008000  0094F2  0014F3  00001
+RODATA                0094F3  009512  000020  00001
 VECTORS               00FFFA  00FFFF  000006  00001
 
 
 Exports list by name:
 ---------------------
-audio_game_screen         0094D0 RLA    audio_init                0094C6 RLA    
-famistudio_init           008930 RLA    famistudio_music_play     0089F3 RLA    
-famistudio_music_stop     008988 RLA    famistudio_update         008AC0 RLA    
+audio_game_screen         0094EA RLA    audio_init                0094E0 RLA    
+famistudio_init           00894A RLA    famistudio_music_play     008A0D RLA    
+famistudio_music_stop     0089A2 RLA    famistudio_update         008ADA RLA    
 
 
 
 Exports list by value:
 ----------------------
-famistudio_init           008930 RLA    famistudio_music_stop     008988 RLA    
-famistudio_music_play     0089F3 RLA    famistudio_update         008AC0 RLA    
-audio_init                0094C6 RLA    audio_game_screen         0094D0 RLA    
+famistudio_init           00894A RLA    famistudio_music_stop     0089A2 RLA    
+famistudio_music_play     008A0D RLA    famistudio_update         008ADA RLA    
+audio_init                0094E0 RLA    audio_game_screen         0094EA RLA    
 
 
 

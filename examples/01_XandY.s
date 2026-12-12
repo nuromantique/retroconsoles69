@@ -398,6 +398,21 @@ win:
 	; set the X position (byte 3)  of all four parts of the player ship
 	lda #120
 	sta oam+11
+
+	lda #150
+	sta oam+240
+	
+	; set the index number (byte 1) of the sprite pattern
+	ldx #11
+	stx oam+241
+	
+	; set the sprite attributes (byte 2)
+	lda #%00001000
+	sta oam+242
+	
+	; set the X position (byte 3)  of all four parts of the player ship
+	lda #200
+	sta oam+243
 .endproc
 
 .segment "CODE"
@@ -704,8 +719,8 @@ player_enemy_collision:
 	cmp oam+3 ; is the enemies X plus it's width smaller than the player's X position
 	bcc enemy_collision
 
-	dec score
 	dec lives
+	dec score
 	lda #1
 	sta player_dead
 
@@ -808,10 +823,8 @@ exit:
 	lda #$FF
 	sta oam + 48
 
-	lda lives
-	sec
-	sbc #1
-	sta lives
+	dec lives
+	dec score
 	
 	lda #196
 	sta oam
