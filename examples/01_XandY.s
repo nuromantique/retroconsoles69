@@ -65,6 +65,11 @@ oam: .res 256	; sprite OAM data
 .include "neslib.s"
 .include "titleletters.s"
 
+.import famistudio_update
+.import audio_init
+.import audio_game_screen
+
+
 ;*****************************************************************
 ; Remainder of normal RAM area
 ;*****************************************************************
@@ -187,6 +192,7 @@ wait_vblank2:
 	ldx #0
 	stx nmi_ready
 
+	jsr famistudio_update
 	; restore registers and return
 	pla
 	tay
@@ -221,6 +227,7 @@ paletteloop:
 	bcc paletteloop
 
 resetgame:
+	jsr audio_init
 	lda #255
 	ldx #0
 	clear_sprites:
@@ -247,6 +254,7 @@ titleloop: ; initialisation
 	jsr gamepad_poll
 	lda gamepad
 	and #PAD_A|PAD_B|PAD_START|PAD_SELECT
+
 	beq titleloop ; if no button pressed, loop back and check again
 
 	; set the number of lives and player dead flag
@@ -293,6 +301,7 @@ titleloop: ; initialisation
    	sta ppu_ctl0
 	jsr ppu_update
 
+	jsr audio_game_screen
 
 mainloop:
 	lda time
