@@ -499,6 +499,11 @@ player_enemy_collision:
 	; decrease lives if the player has collided
 	dec lives
 	dec score
+	lda score
+	bpl :+
+		lda #0
+		sta score
+	:
 	lda #1
 	sta player_dead
 
@@ -726,6 +731,11 @@ player_enemy_collision:
 
 	dec lives
 	dec score
+	lda score
+	bpl :+
+		lda #0
+		sta score
+	:
 	lda #1
 	sta player_dead
 
@@ -830,6 +840,13 @@ exit:
 
 	dec lives
 	dec score
+	lda score
+	bpl :+
+		lda #0
+		sta score
+	:
+
+	
 	
 	lda #196
 	sta oam
@@ -1194,6 +1211,10 @@ exit:
 .proc update_score
 
 	lda score
+	cmp #0
+	beq score_0
+
+	lda score
 	cmp #1
 	beq score_1
 
@@ -1228,6 +1249,11 @@ exit:
 	lda score
 	cmp #9
 	beq score_9
+	jmp exit
+
+score_0:
+	lda #$30
+	sta oam + 253
 	jmp exit
 
 score_1:
