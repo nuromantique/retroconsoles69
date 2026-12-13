@@ -42,6 +42,8 @@ should_title: .res 1
 should_gameover: .res 1
 should_win: .res 1
 
+looppos: .res 1
+
 ; OAM - copied to VRAM in NMI routine
 
 .segment "OAM"
@@ -1360,21 +1362,12 @@ gameover:
 
 	ldx #$00
 
-palette_loop_lose:
-    lda initial_palette,x
-    sta palette+16,x
-    inx
-    cpx #$04
-    bne palette_loop_lose
-
-	ldx #$00
-
 spriteload_lose:
 
 	lda gamelosetext,x		; Loads one of four values into $0200,x:
 	sta $0200,x 		; x-value, tile #, flip options, y-value
 	inx
-	cpx #$44	; Loop 68 times 
+	cpx #$58	; Loop 68 times 
 	bne spriteload_lose
 
 	lda #%10010000		; Enable NMI on vblank, and use
@@ -1382,6 +1375,138 @@ spriteload_lose:
 
 	lda #%00011110		; Turn on sprites, background,
 	sta $2001		; and clipping for both
+
+
+	; ---------- score number
+	; can load position and attributes outside of the bigahh if statement (bytes 1, 3, 4)
+
+	lda #98
+	sta oam + 252
+
+	lda #%00000000
+	sta oam + 254
+
+	lda #132
+	sta oam + 255
+
+	; second 0
+	lda #98
+	sta oam + 244
+
+	lda #$30
+	sta oam + 245
+
+	lda #%00000000
+	sta oam + 246
+
+	lda #142
+	sta oam + 247
+
+	; first 0
+	lda #98
+	sta oam + 248
+
+	lda #$30
+	sta oam + 249
+
+	lda #%00000000
+	sta oam + 250
+
+	lda #152
+	sta oam + 251
+
+	lda score
+	cmp #1
+	beq score_1lose
+
+	lda score
+	cmp #2
+	beq score_2lose
+
+	lda score
+	cmp #3
+	beq score_3lose
+
+	lda score
+	cmp #4
+	beq score_4lose
+
+	lda score
+	cmp #5
+	beq score_5lose
+
+	lda score
+	cmp #6
+	beq score_6lose
+
+	lda score
+	cmp #7
+	beq score_7lose
+
+	lda score
+	cmp #8
+	beq score_8lose
+
+	lda score
+	cmp #9
+	beq score_9lose
+	jmp exit
+
+score_1lose:
+	lda #$31
+	sta oam + 253
+	jmp exit
+
+score_2lose:
+	lda #$32
+	sta oam + 253
+	jmp exit
+
+score_3lose:
+	lda #$33
+	sta oam + 253
+	jmp exit
+
+score_4lose:
+	lda #$34
+	sta oam + 253
+	jmp exit
+
+score_5lose:
+	lda #$35
+	sta oam + 253
+	jmp exit
+
+score_6lose:
+	lda #$36
+	sta oam + 253
+	jmp exit
+
+score_7lose:
+	lda #$37
+	sta oam + 253
+	jmp exit
+
+score_8lose:
+	lda #$38
+	sta oam + 253
+	jmp exit
+
+score_9lose:
+	lda #$39
+	sta oam + 253
+	jmp exit
+
+exit:
+
+	ldx #$00
+
+palette_loop_lose:
+    lda initial_palette,x
+    sta palette+16,x
+    inx
+    cpx #$04
+    bne palette_loop_lose
 
 
 	jsr ppu_update ; Wait until the screen has been drawn
