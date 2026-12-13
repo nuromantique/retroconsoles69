@@ -40,6 +40,12 @@ gamewintext: ; win screen text
 	.byte $32, $6E, $00, $92 ; N
 	.byte $32, $21, $00, $9C ; !
 
+	.byte $62, $53, $00, $48 ; S
+	.byte $62, $43, $00, $52 ; C
+	.byte $62, $4F, $00, $5C ; O
+	.byte $62, $52, $00, $66 ; R
+	.byte $62, $45, $00, $70 ; E
+
 	.byte $92, $70, $00, $69 ; P
 	.byte $92, $72, $00, $73 ; R
 	.byte $92, $45, $00, $7D ; E
@@ -67,7 +73,7 @@ gamelosetext: ; lose screen text
 	.byte $62, $4F, $00, $5C ; O
 	.byte $62, $52, $00, $66 ; R
 	.byte $62, $45, $00, $70 ; E
-	
+
 	.byte $92, $70, $00, $69 ; P
 	.byte $92, $72, $00, $73 ; R
 	.byte $92, $45, $00, $7D ; E

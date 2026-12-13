@@ -1,7 +1,11 @@
 Modules list:
 -------------
 01_XandY.o:
+<<<<<<< HEAD
     CODE              Offs=000000  Size=000A06  Align=00001  Fill=0000
+=======
+    CODE              Offs=000000  Size=000AD1  Align=00001  Fill=0000
+>>>>>>> 4be51fc95fec0b2cb0d6a889624a2a113017ab31
     RODATA            Offs=000000  Size=000020  Align=00001  Fill=0000
     BSS               Offs=000000  Size=000020  Align=00001  Fill=0000
     ZEROPAGE          Offs=000000  Size=00001C  Align=00001  Fill=0000
@@ -11,14 +15,25 @@ Modules list:
     OAM               Offs=000000  Size=000100  Align=00001  Fill=0000
 macros.o:
 neslib.o:
+<<<<<<< HEAD
     CODE              Offs=000A06  Size=0000A6  Align=00001  Fill=0000
     ZEROPAGE          Offs=00001C  Size=00000F  Align=00001  Fill=0000
 famistudio_ca65.o:
     CODE              Offs=000AAC  Size=000A1E  Align=00001  Fill=0000
+=======
+    CODE              Offs=000AD1  Size=0000A6  Align=00001  Fill=0000
+    ZEROPAGE          Offs=00001D  Size=00000F  Align=00001  Fill=0000
+famistudio_ca65.o:
+    CODE              Offs=000B77  Size=000A1E  Align=00001  Fill=0000
+>>>>>>> 4be51fc95fec0b2cb0d6a889624a2a113017ab31
     BSS               Offs=000020  Size=0000CB  Align=00001  Fill=0000
     ZEROPAGE          Offs=00002B  Size=000008  Align=00001  Fill=0000
 audioManager.o:
+<<<<<<< HEAD
     CODE              Offs=0014CA  Size=00043F  Align=00001  Fill=0000
+=======
+    CODE              Offs=001595  Size=00045F  Align=00001  Fill=0000
+>>>>>>> 4be51fc95fec0b2cb0d6a889624a2a113017ab31
 
 
 Segment list:
@@ -30,13 +45,19 @@ TILES                 000000  001FFF  002000  00001
 ZEROPAGE              000000  000032  000033  00001
 OAM                   000200  0002FF  000100  00001
 BSS                   000300  0003EA  0000EB  00001
+<<<<<<< HEAD
 CODE                  008000  009908  001909  00001
 RODATA                009909  009928  000020  00001
+=======
+CODE                  008000  0099F3  0019F4  00001
+RODATA                0099F4  009A13  000020  00001
+>>>>>>> 4be51fc95fec0b2cb0d6a889624a2a113017ab31
 VECTORS               00FFFA  00FFFF  000006  00001
 
 
 Exports list by name:
 ---------------------
+<<<<<<< HEAD
 audio_boat_damaged        0098E5 RLA    audio_box_breaking        0098ED RLA    
 audio_death_screen        0098DC RLA    audio_game_screen         0098D3 RLA    
 audio_init                0098C2 RLA    audio_shooting_enemy      0098FD RLA    
@@ -45,10 +66,20 @@ famistudio_init           008AAC RLA    famistudio_music_play     008B6F RLA
 famistudio_music_stop     008B04 RLA    famistudio_sfx_init       0091C7 RLA    
 famistudio_sfx_play       009201 RLA    famistudio_update         008C3C RLA    
 
+=======
+audio_boat_damaged        0099D4 RLA    audio_box_breaking        0099DC RLA    
+audio_death_screen        0099CB RLA    audio_game_screen         0099C2 RLA    
+audio_init                0099B1 RLA    audio_shooting_enemy      0099EC RLA    
+audio_shooting_player     0099E4 RLA    famistudio_init           008B77 RLA    
+famistudio_music_play     008C3A RLA    famistudio_music_stop     008BCF RLA    
+famistudio_sfx_init       009292 RLA    famistudio_sfx_play       0092CC RLA    
+famistudio_update         008D07 RLA    
+>>>>>>> 4be51fc95fec0b2cb0d6a889624a2a113017ab31
 
 
 Exports list by value:
 ----------------------
+<<<<<<< HEAD
 famistudio_init           008AAC RLA    famistudio_music_stop     008B04 RLA    
 famistudio_music_play     008B6F RLA    famistudio_update         008C3C RLA    
 famistudio_sfx_init       0091C7 RLA    famistudio_sfx_play       009201 RLA    
@@ -57,6 +88,15 @@ audio_death_screen        0098DC RLA    audio_boat_damaged        0098E5 RLA
 audio_box_breaking        0098ED RLA    audio_shooting_player     0098F5 RLA    
 audio_shooting_enemy      0098FD RLA    audio_stop                009905 RLA    
 
+=======
+famistudio_init           008B77 RLA    famistudio_music_stop     008BCF RLA    
+famistudio_music_play     008C3A RLA    famistudio_update         008D07 RLA    
+famistudio_sfx_init       009292 RLA    famistudio_sfx_play       0092CC RLA    
+audio_init                0099B1 RLA    audio_game_screen         0099C2 RLA    
+audio_death_screen        0099CB RLA    audio_boat_damaged        0099D4 RLA    
+audio_box_breaking        0099DC RLA    audio_shooting_player     0099E4 RLA    
+audio_shooting_enemy      0099EC RLA    
+>>>>>>> 4be51fc95fec0b2cb0d6a889624a2a113017ab31
 
 
 Imports list:
