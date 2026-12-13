@@ -528,9 +528,9 @@ player_enemy_collision:
 enemy_collision:
 
 	; check for collision between the player bullet and the enemy
-	lda oam + 8
+	lda oam,y
 	sta cy2
-	lda oam + 11
+	lda oam + 3,y
 	sta cx2
 	lda #8
 	sta ch2
