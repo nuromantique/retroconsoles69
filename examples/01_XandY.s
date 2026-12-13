@@ -1567,7 +1567,7 @@ spriteload_win:
 	lda gamewintext,x		; Loads one of four values into $0200,x:
 	sta $0200,x 		; x-value, tile #, flip options, y-value
 	inx
-	cpx #$44	; Loop 68 times 
+	cpx #$58	; Loop 68 times 
 	bne spriteload_win
 
 	lda #%10010000		; Enable NMI on vblank, and use
