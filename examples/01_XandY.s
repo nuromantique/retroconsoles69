@@ -42,6 +42,9 @@ should_title: .res 1
 should_gameover: .res 1
 should_win: .res 1
 
+boxes: .res 2
+box_dir: .res 2
+
 looppos: .res 1
 
 ; OAM - copied to VRAM in NMI routine
@@ -57,6 +60,11 @@ oam: .res 256	; sprite OAM data
 .import famistudio_update
 .import audio_init
 .import audio_game_screen
+.import audio_death_screen
+.import audio_boat_damaged
+.import audio_box_breaking
+.import audio_shooting_enemy
+.import audio_shooting_player
 
 ; Remainder of normal RAM area
 
@@ -207,8 +215,9 @@ paletteloop:
 	cpx #32
 	bcc paletteloop
 
-resetgame:
 	jsr audio_init
+resetgame:
+	
 	lda #255
 	ldx #0
 	clear_sprites:
@@ -338,12 +347,15 @@ mainloop:
 
  	jmp mainloop
 gameover:
+	
 	lda #0
 	sta should_title
 	sta should_win
 
+
 	lda #1
 	sta should_gameover
+	jsr audio_death_screen
 
 	jmp resetgame
 
@@ -411,25 +423,25 @@ win:
 	sta cw1
 
 	cpx #0
-	beq box1
+	;beq box1
 	jmp box2
 
 box1:
 		ldy #236
-		lda $68
+		lda $67
 		cmp #0 ; check the direction of the enemy and move it left or right
 		beq move_left
 		lda #1
-		sta $68
+		sta $67
 		jmp move_right
 
 box2:
 		ldy #240
-		lda $67
+		lda $68
 		cmp #0
 		beq move_left
 		lda #1
-		sta $67
+		sta $68
 		jmp move_right
 
 max_boxes:
@@ -447,7 +459,6 @@ move_left:
 		bne :+
 			lda #1
 			sta $68
-			jmp move_right
 		:
 		jmp player_enemy_collision
 		jmp exit
@@ -459,15 +470,23 @@ move_right:
 		adc #6 ; allow with width of ship
 		cmp #220
 		bne :+
-			lda #0
-			sta $68
-			jmp move_left
+			cpx #0
+			bne box2_change
+				lda #0
+				sta $67
+			jmp :+
+			box2_change:
+				lda #0
+				sta $68
 		:
 		lda oam + 3,y	 ; get current X of ship
 		clc
 		adc #1
 		sta oam + 3,y
+		cpx #0
+		
 		jmp player_enemy_collision
+		
 		jmp exit
 
 player_enemy_collision:
@@ -501,11 +520,17 @@ player_enemy_collision:
 	; decrease lives if the player has collided
 	dec lives
 	dec score
+	lda score
+	bpl :+
+		lda #0
+		sta score
+	:
 	lda #1
 	sta player_dead
 
 	lda #$FF
 	sta oam,y ; hide box
+	jsr audio_box_breaking
 
 enemy_collision:
 
@@ -728,6 +753,11 @@ player_enemy_collision:
 
 	dec lives
 	dec score
+	lda score
+	bpl :+
+		lda #0
+		sta score
+	:
 	lda #1
 	sta player_dead
 
@@ -748,6 +778,7 @@ enemy_collision:
 		lda #$FF
 		sta oam + 44 ; hide bullet
 		dec boss_lives
+		jsr audio_boat_damaged
 		inc score
 
 		lda boss_lives
@@ -776,7 +807,7 @@ exit:
 .segment "CODE"
 
 .proc boss_shoot
-
+	jsr audio_shooting_enemy
 	lda oam + 48 ; get Y of boss bullet
 		cmp #$FF ; see if the sprite is not in use
 		bne exit
@@ -832,6 +863,13 @@ exit:
 
 	dec lives
 	dec score
+	lda score
+	bpl :+
+		lda #0
+		sta score
+	:
+
+	
 	
 	lda #196
 	sta oam
@@ -971,10 +1009,12 @@ not_gamepad_right:
 	lda gamepad
 	and #PAD_A
 	beq not_gamepad_a
+		
 		; gamepad A button has been pressed
 		lda oam + 44 ; get Y of player bullet
 		cmp #$FF ; see if the sprite is not in use
 		bne not_gamepad_a
+		jsr audio_shooting_player
 			; sprite is available, place bullet
 			lda oam ; get player Y position
 			sec
@@ -1196,6 +1236,10 @@ exit:
 .proc update_score
 
 	lda score
+	cmp #0
+	beq score_0
+
+	lda score
 	cmp #1
 	beq score_1
 
@@ -1230,6 +1274,11 @@ exit:
 	lda score
 	cmp #9
 	beq score_9
+	jmp exit
+
+score_0:
+	lda #$30
+	sta oam + 253
 	jmp exit
 
 score_1:
@@ -1544,6 +1593,8 @@ spriteload_win:
 	rts
 
 .endproc
+
+
 
 ;*****************************************************************
 ; Our default palette table has 16 entries for tiles and 16 entries for sprites
