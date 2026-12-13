@@ -1,24 +1,24 @@
 Modules list:
 -------------
 01_XandY.o:
-    CODE              Offs=000000  Size=000A05  Align=00001  Fill=0000
+    CODE              Offs=000000  Size=000A06  Align=00001  Fill=0000
     RODATA            Offs=000000  Size=000020  Align=00001  Fill=0000
     BSS               Offs=000000  Size=000020  Align=00001  Fill=0000
-    ZEROPAGE          Offs=000000  Size=00001D  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=00001C  Align=00001  Fill=0000
     HEADER            Offs=000000  Size=000010  Align=00001  Fill=0000
     TILES             Offs=000000  Size=002000  Align=00001  Fill=0000
     VECTORS           Offs=000000  Size=000006  Align=00001  Fill=0000
     OAM               Offs=000000  Size=000100  Align=00001  Fill=0000
 macros.o:
 neslib.o:
-    CODE              Offs=000A05  Size=0000A6  Align=00001  Fill=0000
-    ZEROPAGE          Offs=00001D  Size=00000F  Align=00001  Fill=0000
+    CODE              Offs=000A06  Size=0000A6  Align=00001  Fill=0000
+    ZEROPAGE          Offs=00001C  Size=00000F  Align=00001  Fill=0000
 famistudio_ca65.o:
-    CODE              Offs=000AAB  Size=000A1E  Align=00001  Fill=0000
+    CODE              Offs=000AAC  Size=000A1E  Align=00001  Fill=0000
     BSS               Offs=000020  Size=0000CB  Align=00001  Fill=0000
-    ZEROPAGE          Offs=00002C  Size=000008  Align=00001  Fill=0000
+    ZEROPAGE          Offs=00002B  Size=000008  Align=00001  Fill=0000
 audioManager.o:
-    CODE              Offs=0014C9  Size=00045F  Align=00001  Fill=0000
+    CODE              Offs=0014CA  Size=00043F  Align=00001  Fill=0000
 
 
 Segment list:
@@ -27,52 +27,56 @@ Name                   Start     End    Size  Align
 ----------------------------------------------------
 HEADER                000000  00000F  000010  00001
 TILES                 000000  001FFF  002000  00001
-ZEROPAGE              000000  000033  000034  00001
+ZEROPAGE              000000  000032  000033  00001
 OAM                   000200  0002FF  000100  00001
 BSS                   000300  0003EA  0000EB  00001
-CODE                  008000  009927  001928  00001
-RODATA                009928  009947  000020  00001
+CODE                  008000  009908  001909  00001
+RODATA                009909  009928  000020  00001
 VECTORS               00FFFA  00FFFF  000006  00001
 
 
 Exports list by name:
 ---------------------
-audio_boat_damaged        009908 RLA    audio_box_breaking        009910 RLA    
-audio_death_screen        0098FF RLA    audio_game_screen         0098F6 RLA    
-audio_init                0098E5 RLA    audio_shooting_enemy      009920 RLA    
-audio_shooting_player     009918 RLA    famistudio_init           008AAB RLA    
-famistudio_music_play     008B6E RLA    famistudio_music_stop     008B03 RLA    
-famistudio_sfx_init       0091C6 RLA    famistudio_sfx_play       009200 RLA    
-famistudio_update         008C3B RLA    
+audio_boat_damaged        0098E5 RLA    audio_box_breaking        0098ED RLA    
+audio_death_screen        0098DC RLA    audio_game_screen         0098D3 RLA    
+audio_init                0098C2 RLA    audio_shooting_enemy      0098FD RLA    
+audio_shooting_player     0098F5 RLA    audio_stop                009905 RLA    
+famistudio_init           008AAC RLA    famistudio_music_play     008B6F RLA    
+famistudio_music_stop     008B04 RLA    famistudio_sfx_init       0091C7 RLA    
+famistudio_sfx_play       009201 RLA    famistudio_update         008C3C RLA    
+
 
 
 Exports list by value:
 ----------------------
-famistudio_init           008AAB RLA    famistudio_music_stop     008B03 RLA    
-famistudio_music_play     008B6E RLA    famistudio_update         008C3B RLA    
-famistudio_sfx_init       0091C6 RLA    famistudio_sfx_play       009200 RLA    
-audio_init                0098E5 RLA    audio_game_screen         0098F6 RLA    
-audio_death_screen        0098FF RLA    audio_boat_damaged        009908 RLA    
-audio_box_breaking        009910 RLA    audio_shooting_player     009918 RLA    
-audio_shooting_enemy      009920 RLA    
+famistudio_init           008AAC RLA    famistudio_music_stop     008B04 RLA    
+famistudio_music_play     008B6F RLA    famistudio_update         008C3C RLA    
+famistudio_sfx_init       0091C7 RLA    famistudio_sfx_play       009201 RLA    
+audio_init                0098C2 RLA    audio_game_screen         0098D3 RLA    
+audio_death_screen        0098DC RLA    audio_boat_damaged        0098E5 RLA    
+audio_box_breaking        0098ED RLA    audio_shooting_player     0098F5 RLA    
+audio_shooting_enemy      0098FD RLA    audio_stop                009905 RLA    
+
 
 
 Imports list:
 -------------
 audio_boat_damaged (audioManager.o):
-    01_XandY.o                01_XandY.s:64
-audio_box_breaking (audioManager.o):
-    01_XandY.o                01_XandY.s:65
-audio_death_screen (audioManager.o):
-    01_XandY.o                01_XandY.s:63
-audio_game_screen (audioManager.o):
-    01_XandY.o                01_XandY.s:62
-audio_init (audioManager.o):
-    01_XandY.o                01_XandY.s:61
-audio_shooting_enemy (audioManager.o):
     01_XandY.o                01_XandY.s:66
-audio_shooting_player (audioManager.o):
+audio_box_breaking (audioManager.o):
     01_XandY.o                01_XandY.s:67
+audio_death_screen (audioManager.o):
+    01_XandY.o                01_XandY.s:65
+audio_game_screen (audioManager.o):
+    01_XandY.o                01_XandY.s:64
+audio_init (audioManager.o):
+    01_XandY.o                01_XandY.s:63
+audio_shooting_enemy (audioManager.o):
+    01_XandY.o                01_XandY.s:68
+audio_shooting_player (audioManager.o):
+    01_XandY.o                01_XandY.s:69
+audio_stop (audioManager.o):
+    01_XandY.o                01_XandY.s:70
 famistudio_init (famistudio_ca65.o):
     audioManager.o            audioManager.s:1
 famistudio_music_play (famistudio_ca65.o):
@@ -84,5 +88,5 @@ famistudio_sfx_init (famistudio_ca65.o):
 famistudio_sfx_play (famistudio_ca65.o):
     audioManager.o            audioManager.s:6
 famistudio_update (famistudio_ca65.o):
-    01_XandY.o                01_XandY.s:60
+    01_XandY.o                01_XandY.s:62
 

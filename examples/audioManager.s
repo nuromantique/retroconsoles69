@@ -76,3 +76,9 @@
 	jsr famistudio_sfx_play
 	rts
 .endproc
+
+.export audio_stop
+.proc audio_stop
+	jsr famistudio_music_stop
+	rts
+.endproc

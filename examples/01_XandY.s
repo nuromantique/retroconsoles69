@@ -42,10 +42,12 @@ should_title: .res 1
 should_gameover: .res 1
 should_win: .res 1
 
-boxes: .res 2
+box_id: .res 1
 box_dir: .res 2
 
 looppos: .res 1
+
+
 
 ; OAM - copied to VRAM in NMI routine
 
@@ -65,6 +67,7 @@ oam: .res 256	; sprite OAM data
 .import audio_box_breaking
 .import audio_shooting_enemy
 .import audio_shooting_player
+.import audio_stop
 
 ; Remainder of normal RAM area
 
@@ -205,6 +208,7 @@ irq:
  .segment "CODE"
  .proc main
  	; main application - rendering is currently off
+	lda #0
 
  	; initialize palette table
  	ldx #0
@@ -337,7 +341,7 @@ mainloop:
 	beq win
 
 	; update the enemy and boss logic and hud
-	jsr move_enemy
+	jsr loop_through_boxes
 	jsr move_boss
 	
 	jsr move_boss_bullet
@@ -347,7 +351,6 @@ mainloop:
 
  	jmp mainloop
 gameover:
-	
 	lda #0
 	sta should_title
 	sta should_win
@@ -355,8 +358,8 @@ gameover:
 
 	lda #1
 	sta should_gameover
-	jsr audio_death_screen
 
+	jsr audio_death_screen
 	jmp resetgame
 
 win:
@@ -366,7 +369,7 @@ win:
 
 	lda #1
 	sta should_win
-
+	jsr audio_stop
 	jmp resetgame
 
 .endproc
@@ -410,6 +413,19 @@ win:
 .endproc
 
 .segment "CODE"
+
+.proc loop_through_boxes
+	ldx #0
+loop:
+	stx box_id
+	jsr move_enemy
+	ldx box_id
+	inx
+	cpx #2
+	bne loop
+	rts
+.endproc
+
 .proc move_enemy
 
 	; bullet dimensions for collision detection
@@ -422,31 +438,18 @@ win:
 	lda #4
 	sta cw1
 
-	cpx #0
-	;beq box1
-	jmp box2
-
-box1:
+	ldx box_id
+	bne second_box
 		ldy #236
-		lda $67
-		cmp #0 ; check the direction of the enemy and move it left or right
-		beq move_left
-		lda #1
-		sta $67
-		jmp move_right
-
-box2:
+		jmp get_dir
+	second_box:
 		ldy #240
-		lda $68
-		cmp #0
-		beq move_left
-		lda #1
-		sta $68
+	get_dir:
+		lda box_dir,x
+		bne:+
+			jmp move_left
+	:
 		jmp move_right
-
-max_boxes:
-		dex
-		jmp exit
 
 move_left:
 		; move the enemy left
@@ -458,7 +461,7 @@ move_left:
 		cmp #20
 		bne :+
 			lda #1
-			sta $68
+			sta box_dir,X
 		:
 		jmp player_enemy_collision
 		jmp exit
@@ -470,14 +473,8 @@ move_right:
 		adc #6 ; allow with width of ship
 		cmp #220
 		bne :+
-			cpx #0
-			bne box2_change
-				lda #0
-				sta $67
-			jmp :+
-			box2_change:
-				lda #0
-				sta $68
+			lda #0
+			sta box_dir,X
 		:
 		lda oam + 3,y	 ; get current X of ship
 		clc
@@ -1593,6 +1590,29 @@ spriteload_win:
 	rts
 
 .endproc
+
+
+
+
+.segment "CODE"
+.proc box_logic
+	ldx #0
+
+loop:
+	jsr move_box
+	cpx #1
+	bne loop
+	rts
+
+.endproc
+
+
+
+.proc move_box
+
+.endproc
+
+
 
 
 
