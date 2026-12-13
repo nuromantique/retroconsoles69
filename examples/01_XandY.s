@@ -245,7 +245,7 @@ resetgame:
 titleloop: ; initialisation
 	jsr gamepad_poll
 	lda gamepad
-	and #PAD_A|PAD_B|PAD_START|PAD_SELECT 
+	and #PAD_SELECT 
 
 	beq titleloop ; if no button pressed, loop back and check again
 
