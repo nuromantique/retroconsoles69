@@ -1,24 +1,24 @@
 Modules list:
 -------------
 01_XandY.o:
-    CODE              Offs=000000  Size=000913  Align=00001  Fill=0000
+    CODE              Offs=000000  Size=000925  Align=00001  Fill=0000
     RODATA            Offs=000000  Size=000020  Align=00001  Fill=0000
     BSS               Offs=000000  Size=000020  Align=00001  Fill=0000
-    ZEROPAGE          Offs=000000  Size=00001C  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=000018  Align=00001  Fill=0000
     HEADER            Offs=000000  Size=000010  Align=00001  Fill=0000
     TILES             Offs=000000  Size=002000  Align=00001  Fill=0000
     VECTORS           Offs=000000  Size=000006  Align=00001  Fill=0000
     OAM               Offs=000000  Size=000100  Align=00001  Fill=0000
 macros.o:
 neslib.o:
-    CODE              Offs=000913  Size=0000A6  Align=00001  Fill=0000
-    ZEROPAGE          Offs=00001C  Size=00000F  Align=00001  Fill=0000
+    CODE              Offs=000925  Size=0000A6  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000018  Size=00000F  Align=00001  Fill=0000
 famistudio_ca65.o:
-    CODE              Offs=0009B9  Size=000A1E  Align=00001  Fill=0000
-    BSS               Offs=000020  Size=0000CB  Align=00001  Fill=0000
-    ZEROPAGE          Offs=00002B  Size=000008  Align=00001  Fill=0000
+    CODE              Offs=0009CB  Size=0008A8  Align=00001  Fill=0000
+    BSS               Offs=000020  Size=000091  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000027  Size=000008  Align=00001  Fill=0000
 audioManager.o:
-    CODE              Offs=0013D7  Size=00045F  Align=00001  Fill=0000
+    CODE              Offs=001273  Size=000301  Align=00001  Fill=0000
 
 
 Segment list:
@@ -27,62 +27,42 @@ Name                   Start     End    Size  Align
 ----------------------------------------------------
 HEADER                000000  00000F  000010  00001
 TILES                 000000  001FFF  002000  00001
-ZEROPAGE              000000  000032  000033  00001
+ZEROPAGE              000000  00002E  00002F  00001
 OAM                   000200  0002FF  000100  00001
-BSS                   000300  0003EA  0000EB  00001
-CODE                  008000  009835  001836  00001
-RODATA                009836  009855  000020  00001
+BSS                   000300  0003B0  0000B1  00001
+CODE                  008000  009573  001574  00001
+RODATA                009574  009593  000020  00001
 VECTORS               00FFFA  00FFFF  000006  00001
 
 
 Exports list by name:
 ---------------------
-audio_boat_damaged        009816 RLA    audio_box_breaking        00981E RLA    
-audio_death_screen        00980D RLA    audio_game_screen         009804 RLA    
-audio_init                0097F3 RLA    audio_shooting_enemy      00982E RLA    
-audio_shooting_player     009826 RLA    famistudio_init           0089B9 RLA    
-famistudio_music_play     008A7C RLA    famistudio_music_stop     008A11 RLA    
-famistudio_sfx_init       0090D4 RLA    famistudio_sfx_play       00910E RLA    
-famistudio_update         008B49 RLA    
+audio_game_screen         00956B RLA    audio_init                009561 RLA    
+famistudio_init           0089CB RLA    famistudio_music_play     008A8E RLA    
+famistudio_music_stop     008A23 RLA    famistudio_update         008B5B RLA    
+
 
 
 Exports list by value:
 ----------------------
-famistudio_init           0089B9 RLA    famistudio_music_stop     008A11 RLA    
-famistudio_music_play     008A7C RLA    famistudio_update         008B49 RLA    
-famistudio_sfx_init       0090D4 RLA    famistudio_sfx_play       00910E RLA    
-audio_init                0097F3 RLA    audio_game_screen         009804 RLA    
-audio_death_screen        00980D RLA    audio_boat_damaged        009816 RLA    
-audio_box_breaking        00981E RLA    audio_shooting_player     009826 RLA    
-audio_shooting_enemy      00982E RLA    
+famistudio_init           0089CB RLA    famistudio_music_stop     008A23 RLA    
+famistudio_music_play     008A8E RLA    famistudio_update         008B5B RLA    
+audio_init                009561 RLA    audio_game_screen         00956B RLA    
+
 
 
 Imports list:
 -------------
-audio_boat_damaged (audioManager.o):
-    01_XandY.o                01_XandY.s:62
-audio_box_breaking (audioManager.o):
-    01_XandY.o                01_XandY.s:63
-audio_death_screen (audioManager.o):
-    01_XandY.o                01_XandY.s:61
 audio_game_screen (audioManager.o):
-    01_XandY.o                01_XandY.s:60
+    01_XandY.o                01_XandY.s:57
 audio_init (audioManager.o):
-    01_XandY.o                01_XandY.s:59
-audio_shooting_enemy (audioManager.o):
-    01_XandY.o                01_XandY.s:64
-audio_shooting_player (audioManager.o):
-    01_XandY.o                01_XandY.s:65
+    01_XandY.o                01_XandY.s:56
 famistudio_init (famistudio_ca65.o):
     audioManager.o            audioManager.s:1
 famistudio_music_play (famistudio_ca65.o):
     audioManager.o            audioManager.s:2
 famistudio_music_stop (famistudio_ca65.o):
     audioManager.o            audioManager.s:3
-famistudio_sfx_init (famistudio_ca65.o):
-    audioManager.o            audioManager.s:5
-famistudio_sfx_play (famistudio_ca65.o):
-    audioManager.o            audioManager.s:6
 famistudio_update (famistudio_ca65.o):
-    01_XandY.o                01_XandY.s:58
+    01_XandY.o                01_XandY.s:55
 
